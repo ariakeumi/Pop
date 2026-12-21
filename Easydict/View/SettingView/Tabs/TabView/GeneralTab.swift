@@ -42,7 +42,7 @@ struct GeneralTab: View {
                 LaunchAtLogin.Toggle {
                     Text("launch_at_startup")
                 }
-                .onChange(of: LaunchAtLogin.isEnabled) { newValue in
+                .onChange(of: LaunchAtLogin.isEnabled) { _, newValue in
                     logSettings(["launch_at_startup": newValue])
                 }
             } header: {
@@ -233,7 +233,7 @@ private struct IntegrationsSettingsSheet: View {
                     }
                     .frame(width: 100)
                     .fixedSize(horizontal: true, vertical: false)
-                    .onChange(of: httpPort) { newValue in
+                    .onChange(of: httpPort) { _, newValue in
                         httpPort = newValue.filter { $0.isNumber }
                     }
                 } label: {

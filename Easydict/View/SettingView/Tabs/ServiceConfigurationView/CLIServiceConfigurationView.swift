@@ -38,7 +38,7 @@ struct CLIServiceConfigurationView: View {
                 Text("service.cli.idle.six_hours").tag(CLIIdleLifetime.sixHours)
                 Text("service.cli.idle.forever").tag(CLIIdleLifetime.forever)
             }
-            .onChange(of: lifetime) { _ in CLIService.updateRuntimes() }
+            .onChange(of: lifetime) { CLIService.updateRuntimes() }
 
             Text("service.cli.idle.help \(service.name()) \(memoryEstimate)")
                 .font(.caption)
@@ -137,7 +137,7 @@ private struct CLIInstallationStatusRow: View {
             let found = await Task.detached(priority: .utility) { [service] in service.detectCLIBinaryPath() }.value
             if !Task.isCancelled { path = found ?? "" }
         }
-        .onChange(of: configuration) { _ in
+        .onChange(of: configuration) {
             elapsed = nil
             failure = nil
             validating = false

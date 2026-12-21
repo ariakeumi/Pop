@@ -13,7 +13,7 @@ import Combine
 /// Owns one playback session. A new request or a stop invalidates outstanding work
 /// before a provider can finish downloading audio and start playing an old word.
 @MainActor
-final class PronunciationPlayer: NSObject, NSSpeechSynthesizerDelegate {
+final class PronunciationPlayer: NSObject, AVSpeechSynthesizerDelegate {
     // MARK: Lifecycle
 
     override init() {
@@ -66,12 +66,12 @@ final class PronunciationPlayer: NSObject, NSSpeechSynthesizerDelegate {
         player?.pause()
         player?.replaceCurrentItem(with: nil)
         synthesizer?.delegate = nil
-        synthesizer?.stopSpeaking()
+        synthesizer?.stopSpeaking(at: .immediate)
         synthesizer = nil
         isPlaying = false
     }
 
-    nonisolated func speechSynthesizer(_ sender: NSSpeechSynthesizer, didFinishSpeaking finishedSpeaking: Bool) {
+    nonisolated func speechSynthesizer(_ sender: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         let finished = ObjectIdentifier(sender)
         DispatchQueue.main.async { [weak self] in
             guard let self, let synthesizer, ObjectIdentifier(synthesizer) == finished else { return }
@@ -83,7 +83,7 @@ final class PronunciationPlayer: NSObject, NSSpeechSynthesizerDelegate {
 
     private var task: Task<(), Never>?
     private var player: AVPlayer?
-    private var synthesizer: NSSpeechSynthesizer?
+    private var synthesizer: AVSpeechSynthesizer?
     private var subscriptions = Set<AnyCancellable>()
 
     private static func resolve(

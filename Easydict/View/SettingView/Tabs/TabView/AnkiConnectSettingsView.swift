@@ -229,10 +229,10 @@ extension AnkiConnectSettingsView {
                 subtitleKey: "setting.advance.anki_preview_desc"
             )
         }
-        .onChange(of: previewTextInput) { _ in
+        .onChange(of: previewTextInput) {
             clearPreviewResults()
         }
-        .onChange(of: previewServiceID) { _ in
+        .onChange(of: previewServiceID) {
             clearPreviewResults()
         }
     }

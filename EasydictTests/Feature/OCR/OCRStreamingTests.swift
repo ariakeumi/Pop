@@ -165,7 +165,7 @@ struct OCRStreamingTests {
     func replacementDuringOCR(typing: Bool) async throws {
         let session = QuerySession(windowType: .fixed, services: [])
         let controller = QueryViewController(session: session)
-        let view = controller.table.input
+        let view = controller.panel.input
         let model = session.model
         model.ocrImage = NSImage(size: .init(width: 2, height: 2))
         model.actionType = .ocrQuery

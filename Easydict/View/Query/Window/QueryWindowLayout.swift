@@ -23,9 +23,9 @@ enum ResultGrowth: Int {
 final class QueryWindowLayout {
     // MARK: Lifecycle
 
-    init(table: QueryTable) {
-        self.table = table
-        table.onResize = { [weak self] growth in self?.schedule(growth) }
+    init(panel: QueryPanelModel) {
+        self.panel = panel
+        panel.onResize = { [weak self] growth in self?.schedule(growth) }
     }
 
     // MARK: Internal
@@ -38,9 +38,9 @@ final class QueryWindowLayout {
     }
 
     func windowDidResize() {
-        guard !applying, abs(table.contentSize.width - lastWidth) >= 0.5 else { return }
-        lastWidth = table.contentSize.width
-        table.remeasure()
+        guard !applying, abs((window?.frame.width ?? 0) - lastWidth) >= 0.5 else { return }
+        lastWidth = window?.frame.width ?? 0
+        panel.remeasure(width: lastWidth)
     }
 
     func schedule(_ growth: ResultGrowth = .none) {
@@ -65,9 +65,7 @@ final class QueryWindowLayout {
         dirty = false
         let growth = pendingGrowth
         pendingGrowth = .none
-        table.layoutSubtreeIfNeeded()
-        table.updateHeights()
-        let measured = table.measuredHeight
+        let measured = panel.measuredHeight
         let frame = targetFrame(window, contentHeight: measured, growth: growth)
         let old = window.frame
         if abs(frame.minX - old.minX) <= 0.5, abs(frame.minY - old.minY) <= 0.5,
@@ -79,7 +77,7 @@ final class QueryWindowLayout {
         limit(window, from: min(old.height, frame.height), to: max(old.height, frame.height))
         let animate = animated && window.isVisible && !window.inLiveResize
             && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        lastWidth = table.contentSize.width
+        lastWidth = window.frame.width
         if window.resultGrowthAnchor != nil {
             window.resultGrowthAnchor = QueryWindowGeometry.topLeft(frame)
         }
@@ -95,19 +93,17 @@ final class QueryWindowLayout {
             Task { @MainActor [weak self, weak window] in
                 guard let self, let window else { return }
                 limit(window, from: frame.height, to: frame.height)
-                table.updateHeights()
                 applying = false
                 restoreFocusIfNeeded(window)
                 windowDidResize()
-                if dirty || abs(table.measuredHeight - measured) >= 0.5 { apply() }
+                if dirty || abs(panel.measuredHeight - measured) >= 0.5 { apply() }
             }
         }
     }
 
     // MARK: Private
 
-    private let table: QueryTable
-    private let titleHeight: CGFloat = 28
+    private let panel: QueryPanelModel
     private let metrics = QueryWindowMetrics.shared
     private var lastWidth: CGFloat = 0
     private var applying = false
@@ -120,8 +116,7 @@ final class QueryWindowLayout {
         guard let screen = window.screen ?? QueryWindowGeometry.screen(for: window.frame) else { return window.frame }
         let visible = screen.visibleFrame
         let maximum = metrics.maximum(on: screen).height
-        let insets = table.contentInsets
-        var height = min(max(contentHeight, metrics.minimum.height) + insets.top + insets.bottom + titleHeight, maximum)
+        var height = min(max(contentHeight, metrics.minimum.height), maximum)
         var top = QueryWindowGeometry.topLeft(window.frame)
         if let anchor = window.resultGrowthAnchor,
            abs(top.x - anchor.x) > 0.5 || abs(top.y - anchor.y) > 0.5 {
@@ -139,7 +134,7 @@ final class QueryWindowLayout {
             stage = next.stage
         }
         if !canMove || growth != .batch {
-            height = min(height, max(available, metrics.minimum.height + titleHeight))
+            height = min(height, max(available, QueryPanelModel.barHeight))
         }
         let frame = CGRect(x: top.x, y: top.y - height, width: window.frame.width, height: height)
         return QueryWindowGeometry.fitting(frame, in: visible)
@@ -151,10 +146,10 @@ final class QueryWindowLayout {
     }
 
     private func restoreFocusIfNeeded(_ window: NSWindow) {
-        guard window.isKeyWindow, table.input.window === window else { return }
+        guard window.isKeyWindow, panel.input.window === window else { return }
         let responder = window.firstResponder
         if responder == nil || responder === window || responder === window.contentView {
-            window.makeFirstResponder(table.input.visibleTextView)
+            window.makeFirstResponder(panel.input.visibleTextView)
         }
     }
 }

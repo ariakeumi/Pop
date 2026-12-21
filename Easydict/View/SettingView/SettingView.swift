@@ -115,7 +115,7 @@ struct SettingView: View {
             }
             configureWindowFrame()
         }
-        .onChange(of: selection) { newValue in
+        .onChange(of: selection) { _, newValue in
             if settingsSelectedTab != newValue.rawValue {
                 settingsSelectedTab = newValue.rawValue
             }

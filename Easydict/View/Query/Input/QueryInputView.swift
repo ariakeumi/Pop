@@ -15,10 +15,7 @@ final class QueryInputView: NSView, NSTextViewDelegate {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         wantsLayer = true
-        layer?.cornerRadius = 8
-        updateBackground()
         addSubview(scroll)
-        addSubview(toolbar)
         addSubview(loading)
         scroll.frame = bounds
         textView.delegate = self
@@ -29,24 +26,6 @@ final class QueryInputView: NSView, NSTextViewDelegate {
             // Pasting has its own preference and cancels the typing debounce.
             cancelAutoQuery()
             pasteTextBlock?(text)
-        }
-        toolbar.audio.playAudioBlock = { [weak self] in
-            guard let self else { return }
-            playAudioBlock?(textView.string)
-        }
-        toolbar.copyButton.clickBlock = { [weak self] _ in
-            guard let self else { return }
-            copyTextBlock?(textView.string)
-        }
-        toolbar.clear.clickBlock = { [weak self] _ in
-            guard let self else { return }
-            clearBlock?(textView.string)
-        }
-        toolbar.markdown.clickAction = { [weak self] in self?.toggleFormulaPreview() }
-        toolbar.language.onLanguageChange = { [weak self] language in
-            guard let self, let model = queryModel else { return }
-            model.rememberSourceLanguage(language)
-            selectedLanguageBlock?(language)
         }
         self.markdownObserver = Defaults.observe(.enableMarkdownRendering, options: []) { [weak self] _ in
             Task { @MainActor in self?.refreshPreview() }
@@ -72,6 +51,8 @@ final class QueryInputView: NSView, NSTextViewDelegate {
 
     var windowType: QueryWindowType = .fixed
 
+    let controls = QueryInputControls()
+
     var queryModel: QueryModel? {
         didSet {
             guard let model = queryModel else { return }
@@ -89,28 +70,25 @@ final class QueryInputView: NSView, NSTextViewDelegate {
 
     var textView: QueryEditor { scroll.editor }
     var visibleTextView: NSTextView { scroll.visibleTextView }
-    var audioButton: AudioButton { toolbar.audio }
     var placeholderText: String = "" { didSet { textView.placeholder = placeholderText } }
-    var clearButtonHidden = true { didSet { toolbar.clear.setFaded(clearButtonHidden) } }
-
-    var heightOfQueryView: CGFloat {
-        let layout = QueryWindowMetrics.shared
-        let height = visibleTextView.measuredHeight(width: bounds.width)
-        return ceil(min(max(height, layout.inputViewMinHeight(windowType)), layout.inputViewMaxHeight(windowType))) +
-            Self.toolbarHeight
-    }
 
     override func layout() {
         super.layout()
-        let barHeight = Self.toolbarHeight
-        toolbar.frame = NSRect(x: 0, y: 0, width: bounds.width, height: barHeight)
-        scroll.frame = NSRect(x: 0, y: barHeight, width: bounds.width, height: max(0, bounds.height - barHeight))
+        scroll.frame = bounds
         loading.frame = NSRect(x: 10, y: bounds.height - 35, width: 52, height: 30)
     }
 
-    override func viewDidChangeEffectiveAppearance() {
-        super.viewDidChangeEffectiveAppearance()
-        updateBackground()
+    func chooseLanguage(_ language: Language) {
+        guard let model = queryModel else { return }
+        model.rememberSourceLanguage(language)
+        selectedLanguageBlock?(language)
+    }
+
+    func heightOfQueryView(width: CGFloat) -> CGFloat {
+        let layout = QueryWindowMetrics.shared
+        let height = visibleTextView.measuredHeight(width: width)
+        return ceil(min(max(height, layout.inputViewMinHeight(windowType)), layout.inputViewMaxHeight(windowType))) +
+            Self.toolbarHeight
     }
 
     func startLoadingAnimation(_ active: Bool) {
@@ -133,7 +111,7 @@ final class QueryInputView: NSView, NSTextViewDelegate {
 
     func resetFormulaPreview() {
         scroll.resetPreview()
-        toolbar.markdown.markdownEnabled = false
+        controls.previewing = false
     }
 
     @objc
@@ -209,30 +187,29 @@ final class QueryInputView: NSView, NSTextViewDelegate {
     private static let links = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
 
     private let scroll = QueryTextScrollView(frame: .zero)
-    private let toolbar = QueryInputToolbar(frame: .zero)
     private let loading = LoadingDotsView(frame: .zero)
     private var pendingQuery: Task<(), Never>?
     private var markdownObserver: Defaults.Observation?
 
     private func refreshPresentation() {
         scroll.updateContent()
-        toolbar.refresh(model: queryModel, scroll: scroll)
+        controls.canPreview = scroll.canPreview
+        controls.previewing = scroll.isPreviewing
+        controls.canChoose = queryModel?.hasUserSourceLanguage != true
+        controls.showAuto = queryModel?.showAutoLanguage == true
+        controls.detected = queryModel?.detectedLanguage ?? .auto
     }
 
     private func inputChanged() {
         refreshPresentation()
-        updateInputTextBlock?(textView.string, heightOfQueryView)
+        updateInputTextBlock?(textView.string, heightOfQueryView(width: bounds.width))
     }
 
     private func refreshPreview() {
         let previewing = scroll.isPreviewing
         refreshPresentation()
         if previewing != scroll.isPreviewing {
-            updateInputTextBlock?(textView.string, heightOfQueryView)
+            updateInputTextBlock?(textView.string, heightOfQueryView(width: bounds.width))
         }
-    }
-
-    private func updateBackground() {
-        layer?.backgroundColor = queryColors.input.cgColor
     }
 }

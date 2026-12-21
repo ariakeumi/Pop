@@ -116,7 +116,7 @@ public class AppleService: QueryService {
     }
 
     /// Play text audio using system speech synthesizer
-    public func playTextAudio(_ text: String, textLanguage: Language) -> NSSpeechSynthesizer? {
+    public func playTextAudio(_ text: String, textLanguage: Language) -> AVSpeechSynthesizer? {
         speechService.playAudio(text: text, language: textLanguage) { _ in }
     }
 

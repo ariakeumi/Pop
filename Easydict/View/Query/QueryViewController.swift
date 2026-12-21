@@ -7,9 +7,9 @@
 
 import AppKit
 import Combine
+import SwiftUI
 
-/// Connects AppKit actions to a single window session. Services and row measurements
-/// are owned by QueryResults and QueryTable respectively.
+/// Connects the nonactivating panel and its SwiftUI content to one query session.
 final class QueryViewController: NSViewController {
     // MARK: Lifecycle
 
@@ -21,9 +21,10 @@ final class QueryViewController: NSViewController {
     init(session: QuerySession) {
         self.session = session
         let type = session.windowType
-        self.table = QueryTable(frame: QueryWindowMetrics.shared.frame(for: type), windowType: type)
-        self.layout = QueryWindowLayout(table: table)
+        self.panel = QueryPanelModel(frame: QueryWindowMetrics.shared.frame(for: type), windowType: type)
+        self.layout = QueryWindowLayout(panel: panel)
         super.init(nibName: nil, bundle: nil)
+        panel.performAction = { [weak self] in self?.receiveTitlebarAction($0) }
         bindSession()
         bindInput()
         observeConfiguration()
@@ -36,16 +37,27 @@ final class QueryViewController: NSViewController {
     // MARK: Internal
 
     let session: QuerySession
-    let table: QueryTable
+    let panel: QueryPanelModel
 
     weak var baseQueryWindow: QueryWindow? {
         didSet {
             layout.window = baseQueryWindow
+            panel.window = baseQueryWindow
             session.screen = baseQueryWindow?.screen
         }
     }
 
-    override func loadView() { view = table }
+    override func loadView() {
+        let host = NSHostingView(rootView: TranslationPanel(panel: panel))
+        host.sizingOptions = []
+        // Clip the backing layer as well as the glass during animated panel resizes.
+        host.wantsLayer = true
+        host.layer?.cornerCurve = .continuous
+        host.layer?.cornerRadius = TranslationPanel.cornerRadius
+        host.layer?.masksToBounds = true
+        host.frame = QueryWindowMetrics.shared.frame(for: session.windowType)
+        view = host
+    }
 
     override func viewWillAppear() {
         super.viewWillAppear()
@@ -75,19 +87,19 @@ final class QueryViewController: NSViewController {
 
     func clearInput() { session.clearInput() }
     func clearAll() { session.clear() }
-    func cancelAutoQuery() { table.input.cancelAutoQuery() }
+    func cancelAutoQuery() { panel.input.cancelAutoQuery() }
     func togglePlayQueryText() { session.toggleAudio() }
     func toggleTranslationLanguages() { session.reverse() }
     func copyQueryText() { model.inputText.copyAndShowToast(true) }
     func copyFirstTranslatedText() { session.results.first?.result.translatedText?.copyAndShowToast(true) }
 
     func focusInputTextView() {
-        guard let window = baseQueryWindow, table.input.window === window else { return }
+        guard let window = baseQueryWindow else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self, weak window] in
-            guard let self, let window, table.input.window === window else { return }
-            let text = table.input.visibleTextView
+            guard let self, let window, panel.input.window === window else { return }
+            let text = panel.input.visibleTextView
             window.makeFirstResponder(text)
-            if MyConfiguration.shared.selectQueryTextWhenWindowActivate, text === table.input.textView {
+            if MyConfiguration.shared.selectQueryTextWhenWindowActivate, text === panel.input.textView {
                 text.setSelectedRange(NSRange(location: 0, length: text.string.utf16.count))
             }
         }
@@ -96,12 +108,12 @@ final class QueryViewController: NSViewController {
     func updateQueryTextAndParagraphStyle(_ text: String, actionType: ActionType) {
         if actionType != .ocrQuery, actionType != .pasteboardOCR, actionType != .screenshotOCR {
             session.detector.cancelOCR()
-            table.input.startLoadingAnimation(false)
-            table.input.resetFormulaPreview()
+            panel.input.startLoadingAnimation(false)
+            panel.input.resetFormulaPreview()
             model.ocrImage = nil
         }
         model.actionType = actionType
-        table.input.textView.updateTextAndParagraphStyle(text)
+        panel.input.textView.updateTextAndParagraphStyle(text)
         focusInputTextView()
     }
 
@@ -118,7 +130,7 @@ final class QueryViewController: NSViewController {
     /// Retain the query session for reopen, but release rendered text and result controls.
     func discardResultViews() {
         needsResultViews = true
-        table.reload([], model: model)
+        panel.reload([], model: model)
     }
 
     // MARK: Private
@@ -134,15 +146,15 @@ final class QueryViewController: NSViewController {
     private func bindSession() {
         session.results.onReload = { [weak self] in self?.reload() }
         session.results.onRefresh = { [weak self] row, growth in
-            self?.table.refresh(row, growth: growth)
+            self?.panel.refresh(row, growth: growth)
         }
         session.onToggle = { [weak self] in self?.layout.apply() }
         session.onReset = { [weak self] resetPreview in
             self?.layout.reset()
-            if resetPreview { self?.table.input.resetFormulaPreview() }
-            self?.table.input.cancelAutoQuery()
+            if resetPreview { self?.panel.input.resetFormulaPreview() }
+            self?.panel.input.cancelAutoQuery()
         }
-        session.onLoading = { [weak self] loading in self?.table.input.startLoadingAnimation(loading) }
+        session.onLoading = { [weak self] loading in self?.panel.input.startLoadingAnimation(loading) }
         session.onInput = { [weak self] growth in self?.updateInput(growth) }
         session.onOCRText = { [weak self] growth, final in
             guard let self else { return }
@@ -150,20 +162,21 @@ final class QueryViewController: NSViewController {
             inputGrowth = growth
             if final {
                 updateQueryTextAndParagraphStyle(model.inputText, actionType: model.actionType)
-                table.input.highlightAllLinks()
+                panel.input.highlightAllLinks()
             }
-            table.input.enableStreamingFormulaPreview()
+            panel.input.enableStreamingFormulaPreview()
             inputGrowth = .none
         }
     }
 
     private func bindInput() {
-        let input = table.input
-        input.audioButton.audioPlayer = session.player
+        let input = panel.input
+        input.controls.playing = session.player.isPlaying
+        session.player.playingBlock = { [weak input] in input?.controls.playing = $0 }
         input.updateInputTextBlock = { [weak self] text, height in
             guard let self else { return }
             session.edit(text)
-            table.updateInput(height: height, growth: inputGrowth)
+            panel.updateInput(height: height, growth: inputGrowth)
         }
         input.enterActionBlock = { [weak self] text in
             guard let self else { return }
@@ -180,31 +193,32 @@ final class QueryViewController: NSViewController {
             guard let self, model.detectedLanguage != language else { return }
             let previous = model.detectedLanguage
             session.retry(language: language)
-            table.language.queryModel = model
+            panel.updateLanguages(model)
             AnalyticsService.logEvent(withName: "change_detected_language", parameters: [
                 "autoDetect": previous.rawValue, "userSelect": language.rawValue,
             ])
         }
-        table.language.enterActionBlock = { [weak self] source, target in
+        panel.selectLanguages = { [weak self] source, target in
             guard let self else { return }
             model.userSourceLanguage = source
             model.userTargetLanguage = target
             session.retry(language: .auto)
         }
-        table.language.toggleTranslationLanguagesBlock = { [weak self] in self?.session.reverse() }
+        panel.reverseLanguages = { [weak self] in self?.session.reverse() }
     }
 
     private func updateInput(_ growth: ResultGrowth) {
         inputGrowth = growth
-        table.input.clearButtonHidden = model.inputText.isEmpty && !session.results.rows.contains(where: \.isExpanded)
-        table.input.queryModel = model
-        table.language.queryModel = model
+        panel.input.controls.clearButtonHidden = model.inputText.isEmpty && !session.results.rows
+            .contains(where: \.isExpanded)
+        panel.input.queryModel = model
+        panel.updateLanguages(model)
         inputGrowth = .none
     }
 
     private func reload() {
         needsResultViews = false
-        table.reload(session.results.rows, model: model)
+        panel.reload(session.results.rows, model: model)
         updateInput(.none)
     }
 

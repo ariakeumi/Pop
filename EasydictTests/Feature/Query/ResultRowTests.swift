@@ -62,21 +62,22 @@ struct ResultRowTests {
     func collapseDuringTranslation() throws {
         let service = AppleService()
         let row = ResultRowState(service: service, onlyService: true)
-        let cell = ResultCardView(frame: NSRect(x: 0, y: 0, width: 504, height: 300))
+        let card = ResultCardModel(row: row)
         row.result.translatedResults = ["A long translation.\n译文内容应保持原样。"]
         row.isExpanded = true
-        cell.display(row)
-        let body = try #require(cell.subviews.compactMap { $0 as? ResultContentView }.first)
+        card.refresh(width: 504)
+        let body = try #require(card.content)
         let text = try #require(body.subviews.compactMap { $0 as? NSTextView }.first { !$0.isHidden })
         let selection = NSRange(location: 2, length: 4)
         text.setSelectedRange(selection)
         row.toggle()
-        cell.display(row)
+        card.refresh(width: 504)
         row.toggle()
-        cell.display(row)
+        card.refresh(width: 504)
+        #expect(card.content === body)
         #expect(text.selectedRange() == selection && text.superview === body)
         row.result.translatedResults = ["Updated output."]
-        cell.display(row)
+        card.refresh(width: 504)
         #expect(text.string == "Updated output.")
     }
 

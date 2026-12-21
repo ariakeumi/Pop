@@ -72,13 +72,13 @@ class Screenshot {
         previewScreenshotWorkItem = nil
     }
 
-    /// Performs the actual screenshot operation asynchronously.
+    /// Crops the selected region from the active overlay.
     /// - Parameters:
     ///   - screen: The screen to capture from.
     ///   - rect: The rectangle area to capture within the screen coordinates.
     ///   - dragEnd: The screen-local endpoint, or nil when reusing the previous rectangle.
     func performScreenshot(screen: NSScreen, rect: CGRect, dragEnd: CGPoint? = nil) {
-        guard let sessionID = captureSessionID else { return }
+        guard let snapshot = snapshots[screen], captureSessionID != nil else { return }
         NSLog("Performing screenshot, screen frame: \(screen.frame), rect: \(rect)")
 
         // Convert the selection endpoint from overlay coordinates to AppKit screen coordinates.
@@ -92,13 +92,10 @@ class Screenshot {
         lastScreenshotRect = rect
         lastScreen = screen
 
-        // Async dispatch to allow UI updates (state reset) before capturing
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            guard self.captureSessionID == sessionID else { return }
-            let image = screen.takeScreenshot(rect: rect)
-            // Finish the capture process with the result
-            self.finishCapture(image, screen: screen, anchor: anchor)
-        }
+        // Crop the exact pixels shown in the overlay, even if the underlying app has changed.
+        let image = snapshot.copySelection(rect, screenSize: screen.frame.size)
+            .map { NSImage(cgImage: $0, size: .zero) }
+        finishCapture(image, screen: screen, anchor: anchor)
     }
 
     // MARK: Private
@@ -111,6 +108,8 @@ class Screenshot {
 
     /// The completion handler passed from startCapture.
     private var captureCompletionHandler: ((NSImage?, NSScreen?, CGPoint) -> ())?
+
+    private var snapshots: [NSScreen: CGImage] = [:]
 
     /// Tracks whether the crosshair cursor is currently pushed onto the cursor stack.
     private var hasPushedCrosshairCursor = false
@@ -166,12 +165,24 @@ class Screenshot {
         overlayViewStates.removeAll()
         hideAllOverlayWindows()
 
-        for screen in NSScreen.screens {
-            createOverlayWindow(for: screen)
+        guard let sessionID = captureSessionID else { return }
+        Task { @MainActor in
+            for screen in NSScreen.screens {
+                guard captureSessionID == sessionID else { return }
+                do {
+                    let image = try await screen.captureDisplay()
+                    guard captureSessionID == sessionID else { return }
+                    snapshots[screen] = image
+                    createOverlayWindow(for: screen, image: image)
+                } catch {
+                    logError("Display capture failed: \(error)")
+                }
+            }
+            if captureSessionID == sessionID, overlayWindows.isEmpty { finishCapture(nil) }
         }
     }
 
-    private func createOverlayWindow(for screen: NSScreen) {
+    private func createOverlayWindow(for screen: NSScreen, image: CGImage) {
         let window = ScreenshotOverlayWindow(
             contentRect: screen.frame,
             styleMask: [.borderless, .nonactivatingPanel],
@@ -191,7 +202,7 @@ class Screenshot {
 
         let state = ScreenshotState(screen: screen)
         state.isKeyboardAvailable = isKeyboardAvailable
-        let contentView = ScreenshotOverlayView(state: state)
+        let contentView = ScreenshotOverlayView(state: state, image: image)
         let hostingView = ScreenshotOverlayHostingView(rootView: contentView)
         hostingView.onMouseMoved = { [weak state] in state?.handleMouseMoved() }
         window.contentView = hostingView
@@ -209,6 +220,7 @@ class Screenshot {
             window.orderOut(nil)
         }
         overlayWindows.removeAll()
+        snapshots.removeAll()
     }
 }
 
@@ -262,5 +274,24 @@ final class ScreenshotOverlayWindow: NSPanel {
 
     override var canBecomeMain: Bool {
         false
+    }
+}
+
+// MARK: - CGImage
+
+extension CGImage {
+    /// A cropped subimage shares the full display buffer. Keep only the selected pixels alive for OCR.
+    fileprivate func copySelection(_ rect: CGRect, screenSize: CGSize) -> CGImage? {
+        let transform = CGAffineTransform(
+            scaleX: CGFloat(width) / screenSize.width,
+            y: CGFloat(height) / screenSize.height
+        )
+        guard let crop = cropping(to: rect.applying(transform).integral),
+              let context = CGContext(
+                  data: nil, width: crop.width, height: crop.height, bitsPerComponent: 8, bytesPerRow: 0,
+                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              ) else { return nil }
+        context.draw(crop, in: CGRect(x: 0, y: 0, width: crop.width, height: crop.height))
+        return context.makeImage()
     }
 }

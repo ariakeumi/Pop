@@ -123,7 +123,7 @@ struct TextEditorWithPlaceholder: View {
                 .multilineTextAlignment(textAlignment)
         }
         .onAppear(perform: updateAlignments)
-        .onChange(of: text, perform: { _ in updateAlignments() })
+        .onChange(of: text) { updateAlignments() }
     }
 
     // MARK: Private

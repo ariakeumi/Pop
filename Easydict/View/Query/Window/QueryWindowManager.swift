@@ -56,7 +56,7 @@ final class QueryWindowManager {
     }
 
     func updateWindowsTitlebarButtonsToolTip() {
-        cachedWindow?.titleBar.updateShortcutButtonsToolTip()
+        cachedWindow?.controller.panel.updateShortcuts()
     }
 
     func showFloating(

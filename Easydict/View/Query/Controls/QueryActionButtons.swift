@@ -41,10 +41,6 @@ final class AudioButton: QueryButton {
         }
     }
 
-    var playStatus: ((Bool, AudioButton) -> ())? {
-        didSet { updatePlayback() }
-    }
-
     override func updateAppearance() {
         super.updateAppearance()
         updatePlayback()
@@ -60,26 +56,6 @@ final class AudioButton: QueryButton {
             "play_audio",
             comment: ""
         )
-        playStatus?(playing, self)
-    }
-}
-
-// MARK: - CopyButton
-
-final class CopyButton: QueryButton {
-    // MARK: Lifecycle
-
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        toolTip = NSLocalizedString("copy_text", comment: "")
-    }
-
-    // MARK: Internal
-
-    override func updateAppearance() {
-        super.updateAppearance()
-        let icon = NSImage(named: "copy")?.queryImage(size: NSSize(width: 16, height: 16))
-        image = icon?.imageWithTintColor(queryColors.tint)
     }
 }
 
@@ -115,24 +91,11 @@ final class WordButton: QueryButton {
 
 // MARK: - OpenLinkButton
 
-final class OpenLinkButton: QueryButton {
-    // MARK: Lifecycle
-
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        style = .link
-        clickBlock = { [weak self] _ in self?.openLink() }
-    }
-
-    // MARK: Internal
-
+enum OpenLinkButton {
     static let google = "https://www.google.com/search?q=%@"
     static let eudic = "eudic://dict/%@"
 
-    var link: String? {
-        didSet { isEnabled = link?.isEmpty == false }
-    }
-
+    @MainActor
     static func open(_ link: String, in window: QueryWindow?) {
         guard let window else { return }
         let query = window.controller.session.model.inputText.trim()
@@ -149,72 +112,21 @@ final class OpenLinkButton: QueryButton {
             .replacingOccurrences(of: "%@", with: encoded)
         return value.detectLink() ?? URL(string: value)
     }
-
-    func openLink() {
-        guard let link, !link.isEmpty else { return }
-        Self.open(link, in: window as? QueryWindow)
-    }
 }
 
-// MARK: - ReplaceTextButton
+// MARK: - Selected text replacement
 
-final class ReplaceTextButton: QueryButton {
-    // MARK: Lifecycle
-
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        toolTip = NSLocalizedString("replace_text", comment: "")
-    }
-
-    // MARK: Internal
-
-    override func updateAppearance() {
-        super.updateAppearance()
-        image = NSImage.querySymbol(.arrowForwardSquare)?
-            .imageWithTintColor(queryColors.tint)
-    }
-
+extension QueryWindow {
     func replaceSelectedText(_ text: String) {
-        guard let window = window as? QueryWindow else { return }
         QueryWindowManager.shared.activeLastFrontmostApplication()
         let app = NSWorkspace.shared.frontmostApplication
         AnalyticsService.logEvent(withName: "replace_selected_text", parameters: [
-            "floating_window_type": window.windowType.rawValue,
+            "floating_window_type": windowType.rawValue,
             "app_name": app?.localizedName ?? "",
             "bundle_id": app?.bundleIdentifier ?? "",
             "text_length": AnalyticsService.textLengthRange(text),
             "use_compatibility_mode": MyConfiguration.shared.enableCompatibilityReplace,
         ])
         Task { await SystemUtility.shared.insertText(text) }
-    }
-}
-
-// MARK: - ServiceModelButton
-
-final class ServiceModelButton: QueryButton {
-    // MARK: Lifecycle
-
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        style = .model
-        cornerRadius = 3
-        lineBreakMode = .byClipping
-    }
-
-    // MARK: Internal
-
-    override var title: String {
-        get { attributedTitle.string }
-        set {
-            attributedTitle = NSAttributedString(string: newValue, attributes: [
-                .font: NSFont.systemFont(ofSize: 10),
-                .foregroundColor: NSColor.color(withHexString: queryColors.isDark ? "#6D6D6D" : "#666666"),
-            ])
-        }
-    }
-
-    override func updateAppearance() {
-        super.updateAppearance()
-        if !title.isEmpty { title = attributedTitle.string }
     }
 }

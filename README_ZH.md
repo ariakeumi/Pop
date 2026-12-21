@@ -54,7 +54,7 @@ Easydict 是一款 macOS 词典和翻译应用。输入文字、选中一段文�
 
 ## 安装
 
-支持 macOS 13 及以上版本。macOS 11 和 12 用户请下载 [2.7.2](https://github.com/tisfeng/Easydict/releases/tag/2.7.2)。
+需要 macOS 26 或更高版本。
 
 ### Homebrew 安装（推荐）
 

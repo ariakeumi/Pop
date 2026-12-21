@@ -10,7 +10,6 @@
 		01648B2FFC3E442FDC753108 /* QueryMenuTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7001D8B5DE1F877E6BCE9A78 /* QueryMenuTextView.swift */; };
 		02DEDC04202604300000007E /* MarkdownRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02DEDC042026043000000002 /* MarkdownRenderer.swift */; };
 		02DEDC04202604300000008E /* MarkdownLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02DEDC042026043000000003 /* MarkdownLabel.swift */; };
-		02DEDC04202604300000009E /* MarkdownToggleButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02DEDC042026043000000004 /* MarkdownToggleButton.swift */; };
 		02DEDC0420260430000000BE /* MarkdownRendererTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02DEDC04202604300000000A /* MarkdownRendererTests.swift */; };
 		03022F1C2B35DEBA00B63209 /* Hue in Frameworks */ = {isa = PBXBuildFile; productRef = 03022F1B2B35DEBA00B63209 /* Hue */; };
 		03022F222B36D1A400B63209 /* SnapKit in Frameworks */ = {isa = PBXBuildFile; productRef = 03022F212B36D1A400B63209 /* SnapKit */; };
@@ -368,13 +367,12 @@
 		374FF301FDE5F09EB7457715 /* BackgroundQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01CE1710FFE21D0DD4CE7783 /* BackgroundQuery.swift */; };
 		39A881EAFCBC498D1D490109 /* QuerySelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B5BF9A0B3BB72E80680A96 /* QuerySelection.swift */; };
 		3A71F7F9AACF7A413B4CE43F /* QueryWindowType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3332E8F28CD48779025F550A /* QueryWindowType.swift */; };
-		409E3B65BD11B193BE9B5419 /* QueryTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9742B9D01907FEBBC039BF6F /* QueryTable.swift */; };
+		409E3B65BD11B193BE9B5419 /* TranslationPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9742B9D01907FEBBC039BF6F /* TranslationPanel.swift */; };
 		40F5D52C2D65B1B900EDB997 /* DeepSeekService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40F5D52B2D65B1B300EDB997 /* DeepSeekService.swift */; };
 		431E42893F82A23463847BE0 /* WindowPosition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D41F8CF9BB732082C5C70C1 /* WindowPosition.swift */; };
 		43D9DD6610A34B56B85C8813 /* GitHubCopilot-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 43D9DD6610A34B56B85C8814 /* GitHubCopilot-LICENSE.txt */; };
 		46D62FBB510D4CD782AA49AA /* ocr-en-formula.png in Resources */ = {isa = PBXBuildFile; fileRef = 41A2F668F52C4618839B2C17 /* ocr-en-formula.png */; };
 		4805613FB940CD4AC4AC69F3 /* WordEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7EE132F5EED692C33A0AD28 /* WordEntry.swift */; };
-		4A28979953228E6D14D23994 /* LanguageButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A67B6FD5612C0AE81DBF4EAD /* LanguageButton.swift */; };
 		4A598F413CFCAB55A6552D26 /* QueryInputToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 734AF932EE49E41A94BAC2F2 /* QueryInputToolbar.swift */; };
 		4BD34A5CCD2197F0B5D7A16A /* WordEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8654A27C59995FF24C75BDCD /* WordEntryView.swift */; };
 		4CE156F4D62D3AC1286FF41A /* OCRTranslationRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D6CB84852652FDFD473DA84 /* OCRTranslationRequest.swift */; };
@@ -584,7 +582,6 @@
 		01CE1710FFE21D0DD4CE7783 /* BackgroundQuery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundQuery.swift; sourceTree = "<group>"; };
 		02DEDC042026043000000002 /* MarkdownRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownRenderer.swift; sourceTree = "<group>"; };
 		02DEDC042026043000000003 /* MarkdownLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownLabel.swift; sourceTree = "<group>"; };
-		02DEDC042026043000000004 /* MarkdownToggleButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownToggleButton.swift; sourceTree = "<group>"; };
 		02DEDC04202604300000000A /* MarkdownRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownRendererTests.swift; sourceTree = "<group>"; };
 		03022F2E2B370B7100B63209 /* EasydictTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasydictTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		0305E7412E1D2B3E000A23A0 /* NSImage+Test.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSImage+Test.swift"; sourceTree = "<group>"; };
@@ -996,7 +993,7 @@
 		9643D9492B71EABE000FBEA6 /* KeyHolderAlterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyHolderAlterView.swift; sourceTree = "<group>"; };
 		9643D94B2B71F74D000FBEA6 /* MainMenuShortcutCommandItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainMenuShortcutCommandItem.swift; sourceTree = "<group>"; };
 		96B2F1C42C07782400AD3126 /* GitHubReleaseFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubReleaseFetcher.swift; sourceTree = "<group>"; };
-		9742B9D01907FEBBC039BF6F /* QueryTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryTable.swift; sourceTree = "<group>"; };
+		9742B9D01907FEBBC039BF6F /* TranslationPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationPanel.swift; sourceTree = "<group>"; };
 		97FF0472BF27A4E57E9B0403 /* LoadingDotsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingDotsView.swift; sourceTree = "<group>"; };
 		9D2225385E0D2BC74EA1F7B3 /* QueryResult+Youdao.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QueryResult+Youdao.swift"; sourceTree = "<group>"; };
 		9F98FC29F2769FBE22E464A3 /* OCRTranslationResponseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRTranslationResponseTests.swift; sourceTree = "<group>"; };
@@ -1014,7 +1011,6 @@
 		A20908020000000000000014 /* OpenAIStreamTaskControlTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIStreamTaskControlTests.swift; sourceTree = "<group>"; };
 		A2B5BF9A0B3BB72E80680A96 /* QuerySelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuerySelection.swift; sourceTree = "<group>"; };
 		A5D1E5B50000000000000001 /* DeepLServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLServiceTests.swift; sourceTree = "<group>"; };
-		A67B6FD5612C0AE81DBF4EAD /* LanguageButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageButton.swift; sourceTree = "<group>"; };
 		A6F40A102F00000100000002 /* ScreenshotKeyboardEventTap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotKeyboardEventTap.swift; sourceTree = "<group>"; };
 		A73120261023000000000002 /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationTests.swift; sourceTree = "<group>"; };
 		A73120261025000000000004 /* InterfaceLanguageModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfaceLanguageModifier.swift; sourceTree = "<group>"; };
@@ -1169,7 +1165,6 @@
 				AC2026102200000000000000 /* MarkdownBlockParser.swift */,
 				02DEDC042026043000000003 /* MarkdownLabel.swift */,
 				A73120261027000000000002 /* TranslationResultLabel.swift */,
-				02DEDC042026043000000004 /* MarkdownToggleButton.swift */,
 			);
 			path = Markdown;
 			sourceTree = "<group>";
@@ -2431,7 +2426,6 @@
 			children = (
 				97FF0472BF27A4E57E9B0403 /* LoadingDotsView.swift */,
 				7F2D66EED3ACBDCEB642F448 /* LanguageBarView.swift */,
-				A67B6FD5612C0AE81DBF4EAD /* LanguageButton.swift */,
 				40266C7A058AFBB9A34D0FA4 /* QueryActionButtons.swift */,
 				761310DE697A10F1D960C618 /* QueryButton.swift */,
 				D9420E6B10E5A721FAD96B4B /* QueryTitleBar.swift */,
@@ -2675,7 +2669,7 @@
 		B9B77521A47040BE44A475E4 /* Query */ = {
 			isa = PBXGroup;
 			children = (
-				9742B9D01907FEBBC039BF6F /* QueryTable.swift */,
+				9742B9D01907FEBBC039BF6F /* TranslationPanel.swift */,
 				E05FAFCFD7224EB9B76327BE /* QueryViewController.swift */,
 				F63D713F9E368E5C0F7FC070 /* Session */,
 				2B6628ED0BA97EA354091CBD /* Window */,
@@ -3388,7 +3382,7 @@
 				7F9CA60861CD05E3F5518F45 /* QueryWindow.swift in Sources */,
 				5BDF3C57BE1E64234AC15ED3 /* QueryWindowManager.swift in Sources */,
 				303490B34573C4F0977AAE24 /* QueryWindowPlacement.swift in Sources */,
-				409E3B65BD11B193BE9B5419 /* QueryTable.swift in Sources */,
+				409E3B65BD11B193BE9B5419 /* TranslationPanel.swift in Sources */,
 				8A70972CD8F583A8588580B4 /* QueryViewController.swift in Sources */,
 				374FF301FDE5F09EB7457715 /* BackgroundQuery.swift in Sources */,
 				B0A2909182FFE0B014D2A92C /* QueryPlan.swift in Sources */,
@@ -3412,7 +3406,6 @@
 				8DA58141EEC38D5F99525C7F /* QueryTextScrollView.swift in Sources */,
 				346EE6EDB138C76381087AF0 /* ReverseTranslation.swift in Sources */,
 				8AA90A4C6FFF7AECAEE4397E /* LanguageBarView.swift in Sources */,
-				4A28979953228E6D14D23994 /* LanguageButton.swift in Sources */,
 				2DDA248A713FDD10283D9A42 /* QueryActionButtons.swift in Sources */,
 				D1E1DE0756686EE342E98E6E /* QueryButton.swift in Sources */,
 				7576885417F61D7D65966974 /* QueryTitleBar.swift in Sources */,
@@ -3445,7 +3438,6 @@
 				AC2026102200000000001000 /* MarkdownBlockParser.swift in Sources */,
 				02DEDC04202604300000008E /* MarkdownLabel.swift in Sources */,
 				A73120261027000000000001 /* TranslationResultLabel.swift in Sources */,
-				02DEDC04202604300000009E /* MarkdownToggleButton.swift in Sources */,
 				0338210C2F0EAF490087A361 /* AppleScriptTask.swift in Sources */,
 				03715A282E6D24F60067259C /* SystemUtility.swift in Sources */,
 				0377C0DA2F13F97100302A2C /* QueryRecordManager.swift in Sources */,
@@ -3765,7 +3757,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.1;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.izual.EasydictSwiftTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -3792,7 +3784,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.1;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.izual.EasydictSwiftTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -3861,7 +3853,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -3923,7 +3915,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;
@@ -3963,7 +3955,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 2.30.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.izual.Easydict-debug";
 				PRODUCT_MODULE_NAME = Easydict;
@@ -4009,7 +4001,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 2.30.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.izual.Easydict;
 				PRODUCT_MODULE_NAME = Easydict;

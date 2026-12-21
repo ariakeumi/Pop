@@ -54,7 +54,7 @@ Compare translations from Apple Translate, translations from DeepL, and AI expla
 
 ## Installation
 
-Requires macOS 13 or later. On macOS 11 or 12, download [2.7.2](https://github.com/tisfeng/Easydict/releases/tag/2.7.2).
+Requires macOS 26 or later.
 
 ### Homebrew Installation (Recommended)
 

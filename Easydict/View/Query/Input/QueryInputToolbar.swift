@@ -5,58 +5,111 @@
 //  Copyright © 2026 izual. All rights reserved.
 //
 
-import AppKit
 import SFSafeSymbols
+import SwiftUI
 
-final class QueryInputToolbar: NSView {
+// MARK: - QueryInputControls
+
+@MainActor
+@Observable
+final class QueryInputControls {
+    var playing = false
+    var canPreview = false
+    var previewing = false
+    var clearButtonHidden = true
+    var canChoose = true
+    var showAuto = false
+    var detected: Language = .auto
+}
+
+// MARK: - QueryInputToolbar
+
+struct QueryInputToolbar: View {
+    let input: QueryInputView
+
+    var body: some View {
+        let state = input.controls
+        HStack(spacing: 4) {
+            QueryAction(
+                state.playing ? .pauseCircle : .speakerWave2,
+                state.playing ? "stop_play_audio" : "play_audio",
+                shortcut: "⌘S"
+            ) {
+                input.playAudioBlock?(input.textView.string)
+            }
+            QueryAction(.docOnDoc, "copy_text", shortcut: "⇧⌘C") {
+                input.copyTextBlock?(input.textView.string)
+            }
+            if state.canPreview {
+                QueryAction(
+                    .docRichtext,
+                    state.previewing ? "query.formula.edit_source" : "query.formula.show_preview"
+                ) {
+                    input.toggleFormulaPreview()
+                }
+                .opacity(state.previewing ? 1 : 0.45)
+            }
+            if state.detected != .auto || state.showAuto {
+                Menu {
+                    ForEach(Language.allCases.filter { $0 != .auto }, id: \.rawValue) { language in
+                        Button { input.chooseLanguage(language) } label: {
+                            Text(verbatim: "\(language.flagEmoji) \(language.localizedName)")
+                        }
+                    }
+                } label: {
+                    Text(verbatim: NSLocalizedString("detected", comment: "") + " " + state.detected.localizedName)
+                        .font(.caption)
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .padding(.horizontal, 7)
+                .frame(height: 21)
+                .background(.tint.opacity(0.09), in: Capsule())
+                .disabled(!state.canChoose)
+            }
+            Spacer(minLength: 0)
+            if !state.clearButtonHidden {
+                QueryAction(.xmarkCircleFill, "clear_all", shortcut: "⇧⌘K") {
+                    input.clearBlock?(input.textView.string)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 3)
+    }
+}
+
+// MARK: - QueryAction
+
+struct QueryAction: View {
     // MARK: Lifecycle
 
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        [audio, copyButton, markdown, language, clear].forEach { addSubview($0) }
-        audio.playStatus = { playing, button in
-            let action = playing ? NSLocalizedString("stop_play_audio", comment: "") : NSLocalizedString(
-                "play_audio",
-                comment: ""
-            )
-            button.toolTip = "\(action), ⌘+S"
-        }
-        copyButton.toolTip = NSLocalizedString("copy_text", comment: "") + ", ⌘+⇧+C"
-        markdown.isHidden = true
-        markdown.markdownEnabled = false
-        clear.image = NSImage.querySymbol(.xmarkCircleFill)?.imageWithTintColor(.color(withHexString: "#868686"))
-        clear.toolTip = NSLocalizedString("clear_all", comment: "") + ", ⌘+⇧+K"
+    init(_ icon: SFSymbol, _ key: String, shortcut: String = "", run: @escaping () -> ()) {
+        self.icon = icon
+        self.title = NSLocalizedString(key, comment: "")
+        self.shortcut = shortcut
+        self.run = run
     }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { nil }
 
     // MARK: Internal
 
-    let audio = AudioButton(frame: .zero)
-    let copyButton = CopyButton(frame: .zero)
-    let markdown = MarkdownToggleButton(frame: .zero)
-    let language = DetectedLanguageButton(frame: .zero)
-    let clear = QueryButton(frame: .zero)
-
-    override func layout() {
-        super.layout()
-        audio.frame = NSRect(x: 6, y: 4, width: 24, height: 24)
-        copyButton.frame = audio.frame.offsetBy(dx: 25, dy: 0)
-        markdown.frame = copyButton.frame.offsetBy(dx: 25, dy: 0)
-        clear.frame = NSRect(x: bounds.width - 28, y: 4, width: 24, height: 24)
-        let x = (markdown.isHidden ? copyButton : markdown).frame.maxX + 6.5
-        let width = min(language.intrinsicContentSize.width, max(0, clear.frame.minX - x))
-        let frame = NSRect(x: x, y: 6.5, width: width, height: 20)
-        language.frame = backingAlignedRect(frame, options: .alignAllEdgesNearest)
+    var body: some View {
+        Button(action: run) {
+            Image(systemSymbol: icon)
+                .font(.system(size: 14))
+                .frame(width: 28, height: 28)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(title)
+        .help(shortcut.isEmpty ? title : "\(title)  \(shortcut)")
     }
 
-    func refresh(model: QueryModel?, scroll: QueryTextScrollView) {
-        markdown.isHidden = !scroll.canPreview
-        markdown.markdownEnabled = scroll.isPreviewing
-        language.isEnabled = model?.hasUserSourceLanguage != true
-        language.showAutoLanguage = model?.showAutoLanguage == true
-        language.detectedLanguage = model?.detectedLanguage ?? .auto
-        needsLayout = true
-    }
+    // MARK: Private
+
+    private let icon: SFSymbol
+    private let title: String
+    private let shortcut: String
+    private let run: () -> ()
 }

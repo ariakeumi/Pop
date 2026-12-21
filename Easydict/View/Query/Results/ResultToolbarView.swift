@@ -5,88 +5,56 @@
 //  Copyright © 2026 izual. All rights reserved.
 //
 
-import AppKit
 import SFSafeSymbols
+import SwiftUI
 
-/// Stable controls for an expanded card. The owning row validates asynchronous actions.
-final class ResultToolbarView: NSView {
-    // MARK: Lifecycle
+struct ResultToolbarView: View {
+    static let height: CGFloat = 36
 
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        for button in buttons { addSubview(button) }
-        audio.playAudioBlock = { [weak self] in self?.row?.playTranslation() }
-        copyButton.clickBlock = { [weak self] _ in self?.row?.result.translatedText?.copyAndShowToast(true) }
-        replace.clickBlock = { [weak self] _ in
-            guard let self, let row, let text = row.result.translatedText, !text.isEmpty else { return }
-            replace.replaceSelectedText(text)
-            row.onReplace?()
+    let card: ResultCardModel
+    let panel: QueryPanelModel
+    let display: ResultPresentation
+
+    var body: some View {
+        let row = card.row
+        HStack(spacing: 4) {
+            QueryAction(card.playing ? .pauseCircle : .speakerWave2, card.playing ? "stop_play_audio" : "play_audio") {
+                if card.playing { row.player.stop() } else { row.playTranslation() }
+            }
+            .disabled(!display.canPlay)
+            QueryAction(.docOnDoc, "copy_text") {
+                row.result.translatedText?.copyAndShowToast(true)
+            }
+            .disabled(!display.canCopy)
+            if let link = row.service.wordLink(row.result.queryModel), !link.isEmpty {
+                QueryAction(.link, "open_web_link") { OpenLinkButton.open(link, in: panel.window) }
+            }
+            if row.showReplacement {
+                QueryAction(.arrowForwardSquare, "replace_text") {
+                    guard let text = row.result.translatedText, !text.isEmpty else { return }
+                    panel.window?.replaceSelectedText(text)
+                    row.onReplace?()
+                }
+                .disabled(!display.canPlay)
+            }
+            Spacer()
+            if display.hasAnki {
+                QueryAction(.plusRectangleOnRectangle, "anki.connect.add_button") {
+                    row.addToAnki()
+                }
+                .disabled(card.addedToAnki)
+            }
+            if display.hasMarkdownToggle {
+                QueryAction(.docRichtext, row.markdown ? "markdown.toggle.tooltip.on" : "markdown.toggle.tooltip.off") {
+                    row.toggleMarkdown()
+                }
+                .opacity(row.markdown ? 1 : 0.45)
+                .disabled(!display.canPlay)
+            }
         }
-        anki.toolTip = NSLocalizedString("anki.connect.add_button", comment: "")
-        anki.clickBlock = { [weak self] button in
-            button.isEnabled = false
-            self?.row?.addToAnki()
-        }
-        markdown.clickAction = { [weak self] in self?.onToggleMarkdown?() }
-        updateColors()
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { nil }
-
-    // MARK: Internal
-
-    static let height: CGFloat = 34
-
-    var onToggleMarkdown: (() -> ())?
-
-    override func viewDidChangeEffectiveAppearance() {
-        super.viewDidChangeEffectiveAppearance()
-        updateColors()
-    }
-
-    override func layout() {
-        super.layout()
-        var x: CGFloat = 6
-        for button in buttons where !button.isHidden {
-            // Match the optical baseline of the document symbol with the other icons.
-            let y: CGFloat = button === markdown ? 4.5 : 4
-            button.frame = NSRect(x: x, y: y, width: 24, height: 24)
-            x += 25
-        }
-    }
-
-    func display(_ presentation: ResultPresentation, for row: ResultRowState) {
-        self.row = row
-        audio.audioPlayer = row.player
-        audio.isEnabled = presentation.canPlay
-        copyButton.isEnabled = presentation.canCopy
-        link.toolTip = NSLocalizedString("open_web_link", comment: "")
-        link.link = row.service.wordLink(row.result.queryModel)
-        replace.isHidden = !row.showReplacement
-        replace.isEnabled = presentation.canPlay
-        anki.isHidden = !presentation.hasAnki
-        anki.isEnabled = !row.addedToAnki
-        markdown.isHidden = !presentation.hasMarkdownToggle
-        markdown.markdownEnabled = row.markdown
-        markdown.isEnabled = presentation.canPlay
-        needsLayout = true
-    }
-
-    // MARK: Private
-
-    private weak var row: ResultRowState?
-    private let audio = AudioButton(frame: .zero)
-    private let copyButton = CopyButton(frame: .zero)
-    private let link = OpenLinkButton(frame: .zero)
-    private let replace = ReplaceTextButton(frame: .zero)
-    private let anki = QueryButton.symbol(AnkiConnectClient.addNoteButtonSymbolName)
-    private let markdown = MarkdownToggleButton(frame: .zero)
-
-    private var buttons: [NSButton] { [audio, copyButton, link, replace, anki, markdown] }
-
-    private func updateColors() {
-        link.image = NSImage.querySymbol(.link)?
-            .imageWithTintColor(queryColors.tint)
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 7)
+        .frame(height: Self.height)
     }
 }

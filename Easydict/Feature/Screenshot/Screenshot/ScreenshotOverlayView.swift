@@ -13,9 +13,9 @@ import SwiftUI
 struct ScreenshotOverlayView: View {
     // MARK: Lifecycle
 
-    init(state: ScreenshotState) {
+    init(state: ScreenshotState, image: CGImage) {
         self.state = state
-        self._backgroundImage = State(initialValue: state.screen.takeScreenshot())
+        self.backgroundImage = NSImage(cgImage: image, size: state.screen.frame.size)
     }
 
     // MARK: Internal
@@ -34,8 +34,9 @@ struct ScreenshotOverlayView: View {
 
     // MARK: Private
 
-    @State private var backgroundImage: NSImage?
     @ObservedObject private var state: ScreenshotState
+
+    private let backgroundImage: NSImage
 
     // MARK: Gestures
 
@@ -50,17 +51,11 @@ struct ScreenshotOverlayView: View {
 
     /// Background screenshot with dark overlay
     private var backgroundLayer: some View {
-        Group {
-            if let image = backgroundImage {
-                Image(nsImage: image)
-                    .resizable()
-                    .scaledToFit()
-
-                Rectangle()
-                    .fill(Color.black.opacity(state.shouldHideDarkOverlay ? 0 : 0.3))
-                    .animation(.easeInOut, value: state.shouldHideDarkOverlay)
-            }
-        }
+        Image(nsImage: backgroundImage)
+            .resizable()
+            .scaledToFit()
+            .overlay(Color.black.opacity(state.shouldHideDarkOverlay ? 0 : 0.3))
+            .animation(.easeInOut, value: state.shouldHideDarkOverlay)
     }
 
     /// Selection area and drag gesture handling

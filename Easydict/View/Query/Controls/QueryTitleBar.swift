@@ -5,9 +5,9 @@
 //  Copyright © 2026 izual. All rights reserved.
 //
 
-import AppKit
-import Combine
+import Defaults
 import SFSafeSymbols
+import SwiftUI
 
 // MARK: - TitlebarQuickAction
 
@@ -21,162 +21,74 @@ enum TitlebarQuickAction: Int {
 
 // MARK: - QueryTitleBar
 
-final class QueryTitleBar: NSView {
-    // MARK: Lifecycle
-
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        configurePin()
-        quickAction.style = .link
-        quickAction.clickBlock = { [weak self] _ in self?.showQuickActions() }
-        for name in [Notification.Name.linkButtonUpdated, .languagePreferenceChanged] {
-            NotificationCenter.default.publisher(for: name)
-                .receive(on: DispatchQueue.main)
-                .sink { [weak self] _ in self?.refreshButtons() }
-                .store(in: &subscriptions)
-        }
-        refreshButtons()
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { nil }
-
+struct QueryTitleBar: View {
     // MARK: Internal
 
-    let pinButton = QueryButton(frame: .zero)
-    var menuActionBlock: ((TitlebarQuickAction) -> ())?
+    let panel: QueryPanelModel
 
-    var pin = false {
-        didSet { refreshPin() }
-    }
-
-    override func layout() {
-        super.layout()
-        let y = bounds.height - 28
-        pinButton.frame = NSRect(x: 10, y: y, width: 24, height: 24)
-        for (index, button) in shortcuts.enumerated() {
-            button.frame = NSRect(x: bounds.width - 34 - CGFloat(index * 28), y: y, width: 24, height: 24)
+    var body: some View {
+        HStack(spacing: 5) {
+            Button { panel.window?.isPinned.toggle() } label: {
+                Image(systemSymbol: panel.isPinned ? .pinFill : .pin)
+                    .foregroundStyle(panel.isPinned ? Color.accentColor : Color.primary)
+                    .frame(width: 28, height: 28)
+                    .background(.tint.opacity(panel.isPinned ? 0.14 : 0), in: Circle())
+            }
+            .help(tooltip(panel.isPinned ? "unpin" : "pin", panel.shortcuts.pin))
+            .accessibilityLabel(Text(panel.isPinned ? "unpin" : "pin"))
+            Spacer(minLength: 0)
+            if panel.showsLanguages {
+                LanguageBarView(panel: panel)
+                Spacer(minLength: 0)
+            }
+            if google { link("google_icon", OpenLinkButton.google, tooltip("open_in_google", panel.shortcuts.google)) }
+            if eudic { link("Eudic", OpenLinkButton.eudic, tooltip("open_in_eudic", panel.shortcuts.eudic)) }
+            if quickActions { menu }
         }
-    }
-
-    override func viewDidChangeEffectiveAppearance() {
-        super.viewDidChangeEffectiveAppearance()
-        refreshIcons()
-    }
-
-    func updateShortcutButtonsToolTip() {
-        let config = MyConfiguration.shared
-        google.toolTip = tooltip("open_in_google", shortcut: config.googleShortcutString)
-        eudic.toolTip = tooltip("open_in_eudic", shortcut: config.eudicDictShortcutString)
-        quickAction.toolTip = NSLocalizedString("quick_action", comment: "")
-        refreshPin()
+        .buttonStyle(.plain)
+        .font(.system(size: 13, weight: .medium))
+        .padding(.horizontal, 12)
     }
 
     // MARK: Private
 
-    private let quickAction = QueryButton(frame: .zero)
-    private let google = OpenLinkButton(frame: .zero)
-    private let eudic = OpenLinkButton(frame: .zero)
-    private var shortcuts = [QueryButton]()
-    private var pressedPin = false
-    private var subscriptions = Set<AnyCancellable>()
+    @Default(.showGoogleQuickLink) private var google
+    @Default(.showEudicQuickLink) private var eudic
+    @Default(.showQuickActionButton) private var quickActions
+    @Default(.enableQueryRecords) private var records
 
-    private var iconTint: NSColor {
-        .color(withHexString: queryColors.isDark ? "#C0C1C4" : "#797A7F")
-    }
-
-    private func configurePin() {
-        addSubview(pinButton)
-        pinButton.style = .link
-        pinButton.onPress = { [weak self] in
-            self?.pressedPin = true
-            self?.togglePin()
+    private var menu: some View {
+        Menu {
+            if records {
+                Button("add_to_favorites") { panel.performAction?(.addFavorite) }
+            }
+            Button("replace_newline_with_space") { panel.performAction?(.replaceNewlineWithSpace) }
+            Button("remove_code_comment_symbols") { panel.performAction?(.removeCommentBlockSymbols) }
+            Button("split_words") { panel.performAction?(.wordsSegmentation) }
+            Divider()
+            Button("open_app_settings") {
+                NotificationCenter.default.post(name: .openSettings, object: nil)
+            }
+        } label: {
+            Image(systemSymbol: .ellipsisCircle).font(.system(size: 16)).frame(width: 26, height: 28)
         }
-        pinButton.onCancelPress = { [weak self] in
-            self?.pressedPin = false
-            self?.togglePin()
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help(Text("quick_action"))
+        .accessibilityLabel(Text("quick_action"))
+    }
+
+    private func link(_ icon: String, _ url: String, _ title: String) -> some View {
+        Button { OpenLinkButton.open(url, in: panel.window) } label: {
+            Image(icon).resizable().frame(width: 17, height: 17).frame(width: 24, height: 28)
         }
-        pinButton.clickBlock = { [weak self] _ in
-            guard let self else { return }
-            if !pressedPin { togglePin() }
-            pressedPin = false
-        }
+        .help(title)
+        .accessibilityLabel(title)
     }
 
-    private func togglePin() {
-        guard let panel = window as? QueryWindow else { return }
-        panel.isPinned.toggle()
-    }
-
-    private func refreshPin() {
-        let name = pin ? "new_pin_selected" : "new_pin_normal"
-        let image = NSImage(named: name)?.queryImage(size: NSSize(width: 18, height: 18))
-        pinButton.image = pin ? image : image?.imageWithTintColor(iconTint)
-        pinButton.toolTip = tooltip(pin ? "unpin" : "pin", shortcut: MyConfiguration.shared.pinShortcutString)
-    }
-
-    private func refreshButtons() {
-        let config = MyConfiguration.shared
-        shortcuts.forEach { $0.removeFromSuperview() }
-        shortcuts.removeAll(keepingCapacity: true)
-        if config.showQuickActionButton { shortcuts.append(quickAction) }
-        if config.showGoogleQuickLink { shortcuts.append(google) }
-        if config.showEudicQuickLink { shortcuts.append(eudic) }
-        shortcuts.forEach { addSubview($0) }
-        google.link = OpenLinkButton.google
-        eudic.link = OpenLinkButton.eudic
-        refreshIcons()
-        updateShortcutButtonsToolTip()
-        needsLayout = true
-    }
-
-    private func refreshIcons() {
-        let size = NSSize(width: 20, height: 20)
-        google.image = NSImage(named: "google_icon")?.queryImage(size: size)
-        eudic.image = NSImage(named: "Eudic")?.queryImage(size: size)
-        quickAction.image = NSImage.querySymbol(.switch2)?.imageWithTintColor(iconTint).queryImage(size: size)
-        refreshPin()
-    }
-
-    private func tooltip(_ key: String, shortcut: String) -> String {
-        let hint = NSLocalizedString(key, comment: "")
-        return shortcut.isEmpty ? hint : "\(hint), \(shortcut)"
-    }
-
-    private func showQuickActions() {
-        let menu = NSMenu()
-        let actions: [(String, TitlebarQuickAction)] = [
-            ("add_to_favorites", .addFavorite),
-            ("replace_newline_with_space", .replaceNewlineWithSpace),
-            ("remove_code_comment_symbols", .removeCommentBlockSymbols),
-            ("split_words", .wordsSegmentation),
-        ]
-        for (key, action) in actions {
-            if action == .addFavorite, !MyConfiguration.shared.enableQueryRecords { continue }
-            let item = menu.addItem(
-                withTitle: NSLocalizedString(key, comment: ""),
-                action: #selector(selectAction(_:)),
-                keyEquivalent: ""
-            )
-            item.target = self
-            item.tag = Int(action.rawValue)
-        }
-        menu.addItem(.separator())
-        let settings = menu.addItem(
-            withTitle: NSLocalizedString("open_app_settings", comment: ""),
-            action: #selector(openSettings), keyEquivalent: ""
-        )
-        settings.target = self
-        menu.popUp(belowView: quickAction)
-    }
-
-    @objc
-    private func selectAction(_ sender: NSMenuItem) {
-        if let action = TitlebarQuickAction(rawValue: sender.tag) { menuActionBlock?(action) }
-    }
-
-    @objc
-    private func openSettings() {
-        NotificationCenter.default.post(name: .openSettings, object: nil)
+    private func tooltip(_ key: String, _ shortcut: String) -> String {
+        let title = NSLocalizedString(key, comment: "")
+        return shortcut.isEmpty ? title : "\(title)  \(shortcut)"
     }
 }

@@ -21,44 +21,21 @@ public class AppleSpeechService {
         language: Language,
         completion: @escaping (Error?) -> ()
     )
-        -> NSSpeechSynthesizer? {
-        let voiceIdentifier = voiceIdentifier(for: language) ?? "com.apple.voice.compact.en-US.Samantha"
-        print("Language: \(language), Voice Identifier: \(voiceIdentifier)")
-        print("System speak: \(text)")
-
-        let synthesizer = NSSpeechSynthesizer(voice: .init(rawValue: voiceIdentifier))
-
-        // Adjust rate for English
-        if language == .english {
-            synthesizer?.rate = 150
-        }
-
-        synthesizer?.startSpeaking(text)
+        -> AVSpeechSynthesizer? {
+        let synthesizer = AVSpeechSynthesizer()
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = preferredVoiceIdentifier(from: availableVoices(for: language))
+            .flatMap { AVSpeechSynthesisVoice(identifier: $0) }
+            ?? AVSpeechSynthesisVoice(language: localeIdentifier(for: language))
+        if language == .english { utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.9 }
+        synthesizer.speak(utterance)
         completion(nil)
-
         return synthesizer
     }
 
-    /// Get available voices for language
     public func availableVoices(for language: Language) -> [String] {
-        let localeIdentifier = localeIdentifier(for: language)
-        let availableVoices = NSSpeechSynthesizer.availableVoices
-
-        var matchingVoices: [String] = []
-
-        for voice in availableVoices {
-            let attributes = NSSpeechSynthesizer.attributes(forVoice: voice)
-            if let voiceLocale = attributes[NSSpeechSynthesizer.VoiceAttributeKey.localeIdentifier]
-                as? String,
-               voiceLocale == localeIdentifier {
-                if let voiceId = attributes[NSSpeechSynthesizer.VoiceAttributeKey.identifier]
-                    as? String {
-                    matchingVoices.append(voiceId)
-                }
-            }
-        }
-
-        return matchingVoices
+        let locale = localeIdentifier(for: language)
+        return AVSpeechSynthesisVoice.speechVoices().filter { $0.language == locale }.map(\.identifier)
     }
 
     // MARK: Internal
@@ -96,26 +73,7 @@ public class AppleSpeechService {
 
     // MARK: Private
 
-    private func voiceIdentifier(for language: Language) -> String? {
-        let localeIdentifier = localeIdentifier(for: language)
-        let availableVoices = NSSpeechSynthesizer.availableVoices
-
-        var matchingVoices: [String] = []
-
-        for voice in availableVoices {
-            let attributes = NSSpeechSynthesizer.attributes(forVoice: voice)
-            if let voiceLocale = attributes[NSSpeechSynthesizer.VoiceAttributeKey.localeIdentifier]
-                as? String,
-               voiceLocale == localeIdentifier,
-               let voiceId = attributes[NSSpeechSynthesizer.VoiceAttributeKey.identifier] as? String {
-                matchingVoices.append(voiceId)
-            }
-        }
-
-        return preferredVoiceIdentifier(from: matchingVoices)
-    }
-
     private func localeIdentifier(for language: Language) -> String {
-        AppleLanguageMapper.shared.supportedLanguages[language] ?? "en_US"
+        (AppleLanguageMapper.shared.supportedLanguages[language] ?? "en_US").replacingOccurrences(of: "_", with: "-")
     }
 }

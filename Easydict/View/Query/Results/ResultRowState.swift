@@ -8,7 +8,7 @@
 import AppKit
 import Defaults
 
-/// Window-local state for a service. Table rows may be recycled while a query is still running.
+/// Window-local state for a service. A collapsed card can still receive streaming updates.
 @MainActor
 final class ResultRowState {
     // MARK: Lifecycle
@@ -30,7 +30,6 @@ final class ResultRowState {
     var onToggle: (() -> ())?
     var isExpanded = false
     private(set) var wasManuallyExpanded = false
-    var height: CGFloat = ResultCardView.headerHeight
     private(set) var showReplacement = false
     private(set) var addedToAnki = false
     let player = PronunciationPlayer()
@@ -52,7 +51,6 @@ final class ResultRowState {
         stopPlayback()
         isExpanded = false
         wasManuallyExpanded = false
-        height = ResultCardView.headerHeight
         markdownOverride = nil
         addedToAnki = false
         let actions: [ActionType] = [.autoSelectQuery, .shortcutQuery, .invokeQuery]
@@ -127,6 +125,7 @@ final class ResultRowState {
     func addToAnki() {
         guard !addedToAnki else { return }
         addedToAnki = true
+        onChange?()
         let point = NSEvent.mouseLocation
         AnkiConnectClient.shared.addNote(with: result) { [weak self, weak result, revision] success, message in
             if let self, result === self.result, revision == self.revision, isCurrent {

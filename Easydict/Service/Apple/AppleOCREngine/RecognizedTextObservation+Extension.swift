@@ -9,10 +9,7 @@
 import Foundation
 import Vision
 
-// MARK: - RecognizedTextObservation + CustomStringConvertible
-
-@available(macOS 15.0, *)
-extension RecognizedTextObservation: CustomStringConvertible {
+extension RecognizedTextObservation {
     var firstText: String {
         // Return the first recognized text if available
         guard let first = topCandidates(1).first else {
@@ -20,22 +17,8 @@ extension RecognizedTextObservation: CustomStringConvertible {
         }
         return first.string
     }
-
-    var description: String {
-        let boundRect = boundingBox.cgRect
-        return String(
-            format: "Text: \"%@\", BoundingBox: { x=%.3f, y=%.3f, width=%.3f, height=%.3f }, Confidence: %.2f",
-            firstText,
-            boundRect.origin.x,
-            boundRect.origin.y,
-            boundRect.size.width,
-            boundRect.size.height,
-            confidence
-        )
-    }
 }
 
-@available(macOS 15.0, *)
 extension [RecognizedTextObservation] {
     var combinedText: String {
         map { $0.firstText }.joined(separator: "\n")
