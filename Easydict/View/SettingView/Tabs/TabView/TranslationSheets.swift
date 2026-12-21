@@ -9,31 +9,6 @@
 import Defaults
 import SwiftUI
 
-// MARK: - TranslationShortcutsSheet
-
-/// Displays global non-OCR shortcuts and in-app shortcuts.
-struct TranslationShortcutsSheet: View {
-    // MARK: Internal
-
-    var body: some View {
-        Form {
-            ShortcutListSection("global_shortcut_setting", actions: additionalGlobalActions)
-            ShortcutListSection("app_shortcut_setting", actions: ShortcutAction.appActions)
-        }
-        .formStyle(.grouped)
-    }
-
-    // MARK: Private
-
-    private var additionalGlobalActions: [ShortcutAction] {
-        [
-            .toggleAutoSelectText,
-            .translateAndReplace,
-            .polishAndReplace,
-        ]
-    }
-}
-
 // MARK: - WindowDisplaySheet
 
 /// Settings for window positions, display rendering, and quick links.

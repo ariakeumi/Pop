@@ -18,7 +18,7 @@ struct ServiceTab: View {
     // MARK: Internal
 
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
+        HStack(alignment: .top, spacing: 0) {
             VStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
                     VStack(spacing: 0) {
@@ -53,15 +53,14 @@ struct ServiceTab: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .frame(width: 272)
+            .frame(width: 240)
             .frame(maxHeight: .infinity)
             .padding(.vertical, 20)
 
             ServiceDetailView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding(.leading, 40)
-        .padding(.trailing, 20)
+        .padding(.leading, 20)
         .environmentObject(viewModel)
     }
 

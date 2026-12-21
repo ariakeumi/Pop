@@ -11,7 +11,7 @@ import SwiftUI
 
 // MARK: - TranslationTab
 
-/// Primary settings tab for translation languages, automatic query behavior, and shortcuts.
+/// Primary settings tab for translation languages and automatic query behavior.
 struct TranslationTab: View {
     var body: some View {
         Form {
@@ -19,20 +19,6 @@ struct TranslationTab: View {
                 FirstAndSecondLanguageSettingView()
             } header: {
                 Text("setting.general.query_language.header")
-            }
-
-            Section {
-                ShortcutRows(actions: [.inputTranslate, .selectTranslate, .pasteboardTranslate])
-
-                SheetChevronRow(
-                    "setting.shortcuts.all",
-                    width: 580,
-                    height: 580
-                ) {
-                    TranslationShortcutsSheet()
-                }
-            } header: {
-                Text("shortcut")
             }
 
             Section {

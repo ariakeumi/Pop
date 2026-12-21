@@ -14,6 +14,8 @@ import SwiftUI
 
 enum SettingTab: String, CaseIterable, Identifiable {
     case general
+    case shortcuts
+    case ocr
     case service
     case translation
     case selection
@@ -28,8 +30,12 @@ enum SettingTab: String, CaseIterable, Identifiable {
         switch self {
         case .general:
             "setting_general"
+        case .shortcuts:
+            "shortcut"
+        case .ocr:
+            "setting.advance.ocr_service"
         case .service:
-            "service"
+            "setting.tab.translation_services"
         case .translation:
             "setting.tab.translation"
         case .selection:
@@ -45,6 +51,10 @@ enum SettingTab: String, CaseIterable, Identifiable {
         switch self {
         case .general:
             .gear
+        case .shortcuts:
+            .keyboard
+        case .ocr:
+            .textViewfinder
         case .service:
             .briefcase
         case .translation:
@@ -69,36 +79,27 @@ struct SettingView: View {
     // MARK: Internal
 
     var body: some View {
-        TabView(selection: $selection) {
-            GeneralTab()
-                .tabItem { Label(SettingTab.general.titleKey, systemSymbol: SettingTab.general.icon) }
-                .tag(SettingTab.general)
+        HStack(spacing: 0) {
+            List(SettingTab.allCases, selection: sidebarSelection) { tab in
+                Label(tab.titleKey, systemSymbol: tab.icon)
+                    .labelStyle(.titleAndIcon)
+                    .padding(.vertical, 4)
+                    .tag(tab)
+            }
+            .listStyle(.sidebar)
+            .frame(width: 200)
 
-            ServiceTab()
-                .tabItem { Label(SettingTab.service.titleKey, systemSymbol: SettingTab.service.icon) }
-                .tag(SettingTab.service)
+            Divider()
 
-            TranslationTab()
-                .tabItem {
-                    Label(SettingTab.translation.titleKey, systemSymbol: SettingTab.translation.icon)
-                }
-                .tag(SettingTab.translation)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(selection.titleKey)
+                    .font(.title2.bold())
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
 
-            SelectionTab()
-                .tabItem {
-                    Label(SettingTab.selection.titleKey, systemSymbol: SettingTab.selection.icon)
-                }
-                .tag(SettingTab.selection)
-
-            ScreenshotTab()
-                .tabItem {
-                    Label(SettingTab.screenshot.titleKey, systemSymbol: SettingTab.screenshot.icon)
-                }
-                .tag(SettingTab.screenshot)
-
-            AboutTab()
-                .tabItem { Label(SettingTab.about.titleKey, systemSymbol: SettingTab.about.icon) }
-                .tag(SettingTab.about)
+                detail
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
         }
         .background(
             WindowAccessor(window: $window.didSet(execute: { newWindow in
@@ -175,6 +176,39 @@ struct SettingView: View {
     @State private var window: NSWindow?
 
     @Default(.settingsSelectedTab) private var settingsSelectedTab
+
+    private var sidebarSelection: Binding<SettingTab?> {
+        Binding(
+            get: { selection },
+            set: { if let tab = $0 { selection = tab } }
+        )
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        switch selection {
+        case .general:
+            GeneralTab()
+        case .shortcuts:
+            Form {
+                ShortcutListSection("global_shortcut_setting", actions: ShortcutAction.globalActions)
+                ShortcutListSection("app_shortcut_setting", actions: ShortcutAction.appActions)
+            }
+            .formStyle(.grouped)
+        case .ocr:
+            OCRServiceTab()
+        case .service:
+            ServiceTab()
+        case .translation:
+            TranslationTab()
+        case .selection:
+            SelectionTab()
+        case .screenshot:
+            ScreenshotTab()
+        case .about:
+            AboutTab()
+        }
+    }
 
     /// Computes a clamped settings window outer frame anchored to the current top-left corner.
     private static func targetFrame(from currentFrame: NSRect, visibleFrame: NSRect?) -> NSRect {

@@ -9,24 +9,13 @@
 import Defaults
 import SwiftUI
 
-// MARK: - ScreenshotTab
+// MARK: - OCRServiceTab
 
-/// Primary settings tab for screenshot capture and OCR recognition.
-struct ScreenshotTab: View {
+struct OCRServiceTab: View {
     // MARK: Internal
 
     var body: some View {
         Form {
-            Section {
-                ShortcutRows(actions: [.snipTranslate, .silentScreenshotOCR])
-
-                SheetChevronRow("setting.shortcuts.all", width: 560) {
-                    OCRShortcutsSheet()
-                }
-            } header: {
-                Text("shortcut")
-            }
-
             Section {
                 Picker("setting.advance.ocr_service", selection: $ocrServiceID) {
                     Text("setting.advance.ocr_service.apple").tag(ServiceType.apple.rawValue)
@@ -45,19 +34,15 @@ struct ScreenshotTab: View {
                 Text("setting.advance.ocr_service.description")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-
-                Toggle("auto_query_ocr_text", isOn: $autoQueryOCRText)
-                Toggle("auto_copy_ocr_text", isOn: $autoCopyOCRText)
-            } header: {
-                Text("setting.advance.header.ocr_settings")
             }
 
             Section {
-                SheetChevronRow("setting.screenshot.more_options", width: 560) {
-                    OCROptionsSheet()
+                Toggle(isOn: $enableYoudaoOCR) {
+                    SettingRowLabel(
+                        titleKey: "setting.advance.enable_youdao_ocr",
+                        subtitleKey: "setting.advance.enable_youdao_ocr_desc"
+                    )
                 }
-            } header: {
-                Text("advanced")
             }
         }
         .formStyle(.grouped)
@@ -66,41 +51,24 @@ struct ScreenshotTab: View {
     // MARK: Private
 
     @Default(.ocrServiceID) private var ocrServiceID
-    @Default(.autoQueryOCRText) private var autoQueryOCRText
-    @Default(.autoCopyOCRText) private var autoCopyOCRText
+    @Default(.enableYoudaoOCR) private var enableYoudaoOCR
 }
 
-// MARK: - OCRShortcutsSheet
+// MARK: - ScreenshotTab
 
-/// Displays additional OCR-related global shortcuts.
-private struct OCRShortcutsSheet: View {
-    var body: some View {
-        Form {
-            ShortcutListSection(
-                "setting.screenshot.ocr_shortcuts.header",
-                actions: [.screenshotOCR, .pasteboardOCR, .showOCRWindow]
-            )
-        }
-        .formStyle(.grouped)
-    }
-}
-
-// MARK: - OCROptionsSheet
-
-/// Displays OCR fallback and screenshot UI options.
-private struct OCROptionsSheet: View {
+struct ScreenshotTab: View {
     // MARK: Internal
 
     var body: some View {
         Form {
             Section {
-                Toggle(isOn: $enableYoudaoOCR) {
-                    SettingRowLabel(
-                        titleKey: "setting.advance.enable_youdao_ocr",
-                        subtitleKey: "setting.advance.enable_youdao_ocr_desc"
-                    )
-                }
+                Toggle("auto_query_ocr_text", isOn: $autoQueryOCRText)
+                Toggle("auto_copy_ocr_text", isOn: $autoCopyOCRText)
+            } header: {
+                Text("setting.advance.header.ocr_settings")
+            }
 
+            Section {
                 Toggle(isOn: $showOCRMenuItems) {
                     SettingRowLabel(
                         titleKey: "setting.advance.show_ocr_menu_items",
@@ -121,7 +89,8 @@ private struct OCROptionsSheet: View {
 
     // MARK: Private
 
-    @Default(.enableYoudaoOCR) private var enableYoudaoOCR
+    @Default(.autoQueryOCRText) private var autoQueryOCRText
+    @Default(.autoCopyOCRText) private var autoCopyOCRText
     @Default(.showOCRMenuItems) private var showOCRMenuItems
     @Default(.isScreenshotTipLayerHidden) private var isScreenshotTipLayerHidden
 }
