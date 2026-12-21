@@ -90,14 +90,6 @@ struct GeneralTab: View {
                 } content: {
                     AnkiConnectSettingsView()
                 }
-
-                SheetChevronRow(
-                    "check_updates",
-                    trailingText: "v\(version)",
-                    width: 560
-                ) {
-                    UpdatesSheet()
-                }
             } header: {
                 Text("setting.general.other.header")
             }
@@ -113,10 +105,6 @@ struct GeneralTab: View {
     @Default(.fontSizeOptionIndex) private var fontSizeOptionIndex
     @Default(.enableQueryRecords) private var enableQueryRecords
     @Default(.enableAnkiConnect) private var enableAnkiConnect
-
-    private var version: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-    }
 
     private var fontSizeSlider: some View {
         let bindingFontSize = Binding<Double>(
@@ -316,106 +304,6 @@ private struct IntegrationsSettingsSheet: View {
 
         vocabularyNotebookDirectory = directory
     }
-}
-
-// MARK: - UpdatesSheet
-
-private struct UpdatesSheet: View {
-    // MARK: Internal
-
-    var body: some View {
-        Form {
-            Section {
-                HStack {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("check_for_updates")
-                        Text("lastest_version \(displayedLatestVersion)")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Button("check_now") {
-                        MyConfiguration.shared.updater.checkForUpdates()
-                    }
-                }
-
-                Toggle(isOn: $checkUpdaterViewModel.autoChecksForUpdates) {
-                    Text("auto_check_update ")
-                }
-
-                HStack {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("setting.general.startup_and_update.include_beta")
-                        Text("setting.general.startup_and_update.include_beta.description")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Toggle(
-                        isOn: $includeBetaUpdates.didSet(execute: { state in
-                            AnalyticsService.logEvent(
-                                withName: "settings",
-                                parameters: ["include_beta_updates": state]
-                            )
-                            if state {
-                                MyConfiguration.shared.updater.checkForUpdates()
-                            }
-                        })
-                    ) {
-                        EmptyView()
-                    }
-                    .labelsHidden()
-                }
-            }
-        }
-        .formStyle(.grouped)
-        .task(id: includeBetaUpdates) {
-            latestVersion = await GitHubReleaseFetcher.latestVersion(includePrerelease: includeBetaUpdates)
-        }
-    }
-
-    // MARK: Private
-
-    @StateObject private var checkUpdaterViewModel = CheckUpdaterViewModel()
-    @State private var latestVersion: String?
-
-    @Default(.includeBetaUpdates) private var includeBetaUpdates
-
-    private var version: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-    }
-
-    /// Never lower than the running version.
-    private var displayedLatestVersion: String {
-        guard let latestVersion, GitHubReleaseFetcher.isNewer(latestVersion, than: version) else {
-            return version
-        }
-        return latestVersion
-    }
-}
-
-// MARK: - CheckUpdaterViewModel
-
-private final class CheckUpdaterViewModel: ObservableObject {
-    // MARK: Lifecycle
-
-    init() {
-        updater
-            .publisher(for: \.automaticallyChecksForUpdates)
-            .assign(to: &$autoChecksForUpdates)
-    }
-
-    // MARK: Internal
-
-    @Published var autoChecksForUpdates = true {
-        didSet {
-            updater.automaticallyChecksForUpdates = autoChecksForUpdates
-        }
-    }
-
-    // MARK: Private
-
-    private let updater = MyConfiguration.shared.updater
 }
 
 #Preview {

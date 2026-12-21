@@ -68,11 +68,9 @@ struct DiagnosticSettings: Encodable {
         let enableQueryRecords = Defaults[.enableQueryRecords]
         let allowCrashLog = Defaults[.allowCrashLog]
         let allowAnalytics = Defaults[.allowAnalytics]
-        let includeBetaUpdates = Defaults[.includeBetaUpdates]
         let enableBetaFeature = Defaults[.enableBetaFeature]
         let interfaceLanguage = LanguageState().language.rawValue
         let launchAtLogin = LaunchAtLogin.isEnabled
-        let automaticallyChecksForUpdates = MyConfiguration.shared.automaticallyChecksForUpdates
     }
 
     struct Windows: Encodable {
