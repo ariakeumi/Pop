@@ -46,6 +46,10 @@ extension Defaults.Keys {
         "EZConfiguration_kPronunciationKey",
         default: EnglishPronunciation.us
     )
+    static let baiduOCRAPIKey = Key<String>("EZBaiduOCRAPIKey", default: "")
+    static let baiduOCRSecretKey = Key<String>("EZBaiduOCRSecretKey", default: "")
+    static let tencentOCRSecretID = Key<String>("EZTencentOCRSecretID", default: "")
+    static let tencentOCRSecretKey = Key<String>("EZTencentOCRSecretKey", default: "")
     static let ocrServiceID = Key<String>("EZConfiguration_kOCRServiceID", default: ServiceType.apple.rawValue)
     static let enableQueryRecords = Key<Bool>("EZConfiguration_kEnableQueryRecords", default: false)
     static let settingsSelectedTab = Key<String>("EZConfiguration_kSettingsSelectedTab", default: "general")

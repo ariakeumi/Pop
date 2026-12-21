@@ -29,7 +29,9 @@ struct DiagnosticSettings: Encodable {
         var names: [String: String] = [:]
         self.services = Services(names: &names)
         let selected = Defaults[.ocrServiceID]
-        self.ocr = OCR(service: names[selected] ?? (selected == ServiceType.apple.rawValue ? selected : "unavailable"))
+        let cloud = CloudOCRProvider(rawValue: selected)?.rawValue
+        let fallback = selected == ServiceType.apple.rawValue ? selected : "unavailable"
+        self.ocr = OCR(service: cloud ?? names[selected] ?? fallback)
     }
 
     // MARK: Internal

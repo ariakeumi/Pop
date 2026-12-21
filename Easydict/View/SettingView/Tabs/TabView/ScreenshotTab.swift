@@ -19,6 +19,9 @@ struct OCRServiceTab: View {
             Section {
                 Picker("setting.advance.ocr_service", selection: $ocrServiceID) {
                     Text("setting.advance.ocr_service.apple").tag(ServiceType.apple.rawValue)
+                    ForEach(CloudOCRProvider.allCases, id: \.self) { provider in
+                        Text(provider.title).tag(provider.rawValue)
+                    }
                     ForEach(DetectManager.ocrServiceIDs, id: \.self) { identifier in
                         if let metadata = QueryServiceFactory.shared.metadata(withTypeId: identifier) {
                             Text(metadata.title).tag(identifier)
@@ -26,9 +29,21 @@ struct OCRServiceTab: View {
                     }
                 }
                 .onAppear {
-                    if !DetectManager.ocrServiceIDs.contains(ocrServiceID) {
+                    if CloudOCRProvider(rawValue: ocrServiceID) == nil,
+                       !DetectManager.ocrServiceIDs.contains(ocrServiceID) {
                         ocrServiceID = ServiceType.apple.rawValue
                     }
+                }
+
+                switch CloudOCRProvider(rawValue: ocrServiceID) {
+                case .baidu:
+                    SecureField("API Key", text: $baiduOCRAPIKey)
+                    SecureField("Secret Key", text: $baiduOCRSecretKey)
+                case .tencent:
+                    SecureField("SecretId", text: $tencentOCRSecretID)
+                    SecureField("SecretKey", text: $tencentOCRSecretKey)
+                case nil:
+                    EmptyView()
                 }
 
                 Text("setting.advance.ocr_service.description")
@@ -50,6 +65,10 @@ struct OCRServiceTab: View {
 
     // MARK: Private
 
+    @Default(.baiduOCRAPIKey) private var baiduOCRAPIKey
+    @Default(.baiduOCRSecretKey) private var baiduOCRSecretKey
+    @Default(.tencentOCRSecretID) private var tencentOCRSecretID
+    @Default(.tencentOCRSecretKey) private var tencentOCRSecretKey
     @Default(.ocrServiceID) private var ocrServiceID
     @Default(.enableYoudaoOCR) private var enableYoudaoOCR
 }

@@ -45,6 +45,9 @@ public final class DetectManager {
     /// The OCR service used for text recognition (defaults to AppleService).
     public var ocrService: QueryService {
         let identifier = Defaults[.ocrServiceID]
+        if let provider = CloudOCRProvider(rawValue: identifier) {
+            return CloudOCRService(provider)
+        }
         if let service = Self.selectedOCRService(identifier) {
             return service
         }
