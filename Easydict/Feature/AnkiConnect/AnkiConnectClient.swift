@@ -23,8 +23,6 @@ enum AnkiEasydictField: String, CaseIterable, Codable, Defaults.Serializable, Id
     case phonetic
     case definition
     case translation
-    case dictionaryText = "dictionary_text"
-    case dictionaryHTML = "dictionary_html"
     case exchange
     case related
     case etymology
@@ -45,10 +43,6 @@ enum AnkiEasydictField: String, CaseIterable, Codable, Defaults.Serializable, Id
             "anki.easydict_field.definition"
         case .translation:
             "anki.easydict_field.translation"
-        case .dictionaryText:
-            "anki.easydict_field.dictionary_text"
-        case .dictionaryHTML:
-            "anki.easydict_field.dictionary_html"
         case .exchange:
             "anki.easydict_field.exchange"
         case .related:
@@ -70,10 +64,6 @@ enum AnkiEasydictField: String, CaseIterable, Codable, Defaults.Serializable, Id
             return "Definition"
         case .translation:
             return "Translation"
-        case .dictionaryText:
-            return "DictionaryText"
-        case .dictionaryHTML:
-            return "DictionaryHTML"
         case .exchange:
             return "Exchange"
         case .related:
@@ -207,11 +197,7 @@ enum AnkiTemplateRenderer {
     // MARK: Internal
 
     static func hasNoteContent(_ result: QueryResult) -> Bool {
-        if result.htmlString?.trimmed.nonEmpty != nil || result.copiedText?.trimmed.nonEmpty != nil {
-            return true
-        }
-        return result.translatedText?.trimmed.nonEmpty != nil || wordResultText(from: result.dictionaryEntry) != nil
-            || dictionaryText(from: result) != nil
+        result.translatedText?.trimmed.nonEmpty != nil || wordResultText(from: result.dictionaryEntry) != nil
     }
 
     static func fieldValues(from result: QueryResult) -> [AnkiEasydictField: String] {
@@ -221,8 +207,6 @@ enum AnkiTemplateRenderer {
             .phonetic: phoneticText(from: result.dictionaryEntry) ?? "",
             .definition: definitionText(from: result.dictionaryEntry) ?? "",
             .translation: result.translatedText?.trimmed ?? "",
-            .dictionaryText: dictionaryText(from: result) ?? "",
-            .dictionaryHTML: dictionaryHTML(from: result) ?? "",
             .exchange: exchangeText(from: result.dictionaryEntry) ?? "",
             .related: relatedText(from: result.dictionaryEntry) ?? "",
             .etymology: result.dictionaryEntry?.etymology?.trimmed ?? "",
@@ -242,11 +226,10 @@ enum AnkiTemplateRenderer {
     )
         -> [String: String] {
         let values = fieldValues(from: result)
-        let htmlFields = htmlFields(for: result)
         var fields: [String: String] = [:]
 
         for mapping in mappings {
-            fields[mapping.ankiField.trimmed] = render(mapping.template, values: values, htmlFields: htmlFields)
+            fields[mapping.ankiField.trimmed] = render(mapping.template, values: values)
         }
 
         return fields
@@ -258,21 +241,19 @@ enum AnkiTemplateRenderer {
     )
         -> [AnkiRenderedFieldPreview] {
         let values = fieldValues(from: result)
-        let htmlFields = htmlFields(for: result)
         return mappings.map { mapping in
             AnkiRenderedFieldPreview(
                 id: mapping.id,
                 ankiField: mapping.ankiField.trimmed,
                 template: mapping.template,
-                value: render(mapping.template, values: values, htmlFields: htmlFields)
+                value: render(mapping.template, values: values)
             )
         }
     }
 
     static func render(
         _ template: String,
-        values: [AnkiEasydictField: String],
-        htmlFields: Set<AnkiEasydictField> = [.dictionaryHTML]
+        values: [AnkiEasydictField: String]
     )
         -> String {
         let source = template as NSString
@@ -284,6 +265,11 @@ enum AnkiTemplateRenderer {
         for match in matches {
             rendered += source.substring(with: NSRange(location: cursor, length: match.range.location - cursor))
             let tokenName = source.substring(with: match.range(at: 1))
+            // Retired HTML providers supplied no values for online translations.
+            if ["dictionarytext", "dictionaryhtml"].contains(tokenName.lowercased()) {
+                cursor = NSMaxRange(match.range)
+                continue
+            }
             guard let field = AnkiEasydictField.allCases.first(where: {
                 $0.tokenName.caseInsensitiveCompare(tokenName) == .orderedSame
             }) else {
@@ -293,7 +279,7 @@ enum AnkiTemplateRenderer {
             }
 
             let value = values[field] ?? ""
-            rendered += htmlFields.contains(field) ? value : escapeHTML(value)
+            rendered += escapeHTML(value)
             cursor = NSMaxRange(match.range)
         }
 
@@ -308,61 +294,12 @@ enum AnkiTemplateRenderer {
     }
 
     private static func backText(from result: QueryResult) -> String {
-        if prefersRenderedDictionaryHTML(result) {
-            let textContent = wordResultText(from: result.dictionaryEntry)
-                .map(escapeHTML)
-            return ([textContent, dictionaryHTML(from: result)]
-                .compactMap { $0?.trimmed.nonEmpty })
-                .joined(separator: "<br><br>")
-        }
-
         let candidates = [
             wordResultText(from: result.dictionaryEntry),
             result.translatedText,
-            result.copiedText,
-            dictionaryContentForBack(from: result),
         ]
 
         return uniqueText(candidates).joined(separator: "\n\n")
-    }
-
-    private static func dictionaryText(from result: QueryResult) -> String? {
-        if result.serviceTypeWithUniqueIdentifier == ServiceType.mDict.rawValue {
-            return result.copiedText?.trimmed.nonEmpty
-        }
-
-        let innerText = result.innerTexts?.joined(separator: "\n\n")
-        let entryHTML = result.htmlStrings?.joined(separator: "\n\n")
-        let renderedHTML = result.htmlString
-
-        return firstNonEmpty([innerText, entryHTML, renderedHTML])
-    }
-
-    private static func dictionaryContentForBack(from result: QueryResult) -> String? {
-        if prefersRenderedDictionaryHTML(result) {
-            return dictionaryHTML(from: result)
-        }
-
-        return dictionaryText(from: result)
-    }
-
-    private static func dictionaryHTML(from result: QueryResult) -> String? {
-        if prefersRenderedDictionaryHTML(result) {
-            return firstNonEmpty([
-                result.htmlString,
-                result.htmlStrings?.joined(separator: "\n\n"),
-            ])
-        }
-
-        return firstNonEmpty([
-            result.htmlStrings?.joined(separator: "\n\n"),
-            result.htmlString,
-        ])
-    }
-
-    private static func prefersRenderedDictionaryHTML(_ result: QueryResult) -> Bool {
-        result.serviceTypeWithUniqueIdentifier == ServiceType.appleDictionary.rawValue ||
-            result.serviceTypeWithUniqueIdentifier == ServiceType.mDict.rawValue
     }
 
     private static func wordResultText(from wordResult: DictionaryEntry?) -> String? {
@@ -464,12 +401,6 @@ enum AnkiTemplateRenderer {
         return text.isEmpty ? nil : text
     }
 
-    private static func firstNonEmpty(_ candidates: [String?]) -> String? {
-        candidates
-            .compactMap { $0?.trimmed }
-            .first { !$0.isEmpty }
-    }
-
     private static func uniqueText(_ candidates: [String?]) -> [String] {
         var seen = Set<String>()
         var values: [String] = []
@@ -482,14 +413,6 @@ enum AnkiTemplateRenderer {
         }
 
         return values
-    }
-
-    private static func htmlFields(for result: QueryResult) -> Set<AnkiEasydictField> {
-        var fields: Set<AnkiEasydictField> = [.dictionaryHTML]
-        if prefersRenderedDictionaryHTML(result) {
-            fields.insert(.fullResult)
-        }
-        return fields
     }
 
     private static func escapeHTML(_ text: String) -> String {

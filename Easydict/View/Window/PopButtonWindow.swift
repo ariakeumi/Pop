@@ -55,7 +55,7 @@ final class PopButtonWindow: NSPanel {
 
     override func mouseEntered(with event: NSEvent) {
         let config = MyConfiguration.shared
-        guard !config.hideMainWindow || !config.clickQuery else { return }
+        guard !config.clickQuery else { return }
         logInfo("Selection icon activated by hover")
         onQuery()
     }
@@ -66,7 +66,6 @@ final class PopButtonWindow: NSPanel {
 
     @objc
     private func queryOnClick() {
-        guard MyConfiguration.shared.hideMainWindow else { return }
         logInfo("Selection icon activated by click")
         onQuery()
     }

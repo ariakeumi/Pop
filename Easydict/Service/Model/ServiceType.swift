@@ -34,7 +34,6 @@ public struct ServiceType: RawRepresentable, Hashable, Sendable {
     public static let explain = Self(rawValue: "Explain")
     public static let deepSeek = Self(rawValue: "DeepSeek")
     public static let qianfan = Self(rawValue: "Qianfan")
-    public static let appleDictionary = Self(rawValue: "AppleDictionary")
     public static let groq = Self(rawValue: "Groq")
     public static let zhipu = Self(rawValue: "Zhipu")
     public static let miniMax = Self(rawValue: "MiniMax")
@@ -42,7 +41,6 @@ public struct ServiceType: RawRepresentable, Hashable, Sendable {
     public static let claudeCode = Self(rawValue: "ClaudeCode")
     public static let claude = Self(rawValue: "Claude")
     public static let codexCLI = Self(rawValue: "CodexCLI")
-    public static let mDict = Self(rawValue: "MDict")
     public static let gitHubCopilot = Self(rawValue: "GitHubCopilot")
     public static let antigravityCLI = Self(rawValue: "AntigravityCLI")
 

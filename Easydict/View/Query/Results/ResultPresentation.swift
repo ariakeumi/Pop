@@ -19,14 +19,10 @@ struct ResultPresentation {
         let streaming = row.service.isStream()
         let math = !streaming && error == nil && MarkdownLabel.containsMath(translation ?? "")
         self.canPlay = translation?.isEmpty == false
-        self.canCopy = canPlay || result.copiedText?.isEmpty == false
+        self.canCopy = canPlay
         self.hasMarkdownToggle = streaming || (math && canPlay)
-        self.hasAnki = MyConfiguration.shared.enableAnkiConnect && (result.dictionaryEntry != nil || row.usesDictionary)
+        self.hasAnki = MyConfiguration.shared.enableAnkiConnect && result.dictionaryEntry != nil
             && AnkiTemplateRenderer.hasNoteContent(result)
-        if row.showingDictionary {
-            self.body = .dictionary
-            return
-        }
         let showHeadword = (result.dictionaryEntry != nil || result.isDictionaryDefinition) && !result.queryText.isEmpty
             && result.queryFromLanguage.isShortWord(result.queryText)
         let partial = result.isCombinedOCRFailure && canPlay
@@ -37,7 +33,7 @@ struct ResultPresentation {
         if showTranslation, let url = result.promptURL, !url.isEmpty {
             prompt = (result.promptTitle.flatMap { $0.isEmpty ? nil : $0 } ?? url, url)
         }
-        self.body = .text(TextContent(
+        self.body = TextContent(
             headword: showHeadword ? result.queryText : nil,
             warning: partial ? error : nil,
             translation: text,
@@ -45,7 +41,7 @@ struct ResultPresentation {
             inset: result.isDictionaryDefinition ? 6 : 0,
             prompt: prompt,
             entry: result.dictionaryEntry.map(WordEntry.init)
-        ))
+        )
     }
 
     // MARK: Internal
@@ -60,12 +56,7 @@ struct ResultPresentation {
         let entry: WordEntry?
     }
 
-    enum Body {
-        case dictionary
-        case text(TextContent)
-    }
-
-    let body: Body
+    let body: TextContent
     let canPlay: Bool
     let canCopy: Bool
     let hasMarkdownToggle: Bool

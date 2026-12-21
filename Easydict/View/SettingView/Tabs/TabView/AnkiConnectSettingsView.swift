@@ -97,11 +97,7 @@ struct AnkiConnectSettingsView: View {
 
 extension AnkiConnectSettingsView {
     private var previewServiceTypes: [ServiceType] {
-        if Defaults[.mdictDictionaries].contains(where: \.enabled) {
-            return [.youdao, .appleDictionary, .mDict, .google]
-        }
-
-        return [.youdao, .appleDictionary, .google]
+        [.youdao, .google]
     }
 
     private var endpointRow: some View {
@@ -508,11 +504,9 @@ extension AnkiConnectSettingsView {
             .phonetic,
             .definition,
             .translation,
-            .dictionaryText,
             .exchange,
             .related,
             .etymology,
-            .dictionaryHTML,
             .fullResult,
         ]
         return candidates.first { !usedFields.contains($0.rawValue) } ?? .fullResult

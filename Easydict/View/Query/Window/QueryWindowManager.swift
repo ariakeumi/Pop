@@ -7,8 +7,7 @@
 
 import AppKit
 
-/// Owns window lifetime and focus. Each panel owns its query session and can be shown
-/// repeatedly without sharing requests or result cards with another panel.
+/// Owns the single, lazily created translation panel and its query session.
 @MainActor
 final class QueryWindowManager {
     // MARK: Lifecycle
@@ -18,10 +17,10 @@ final class QueryWindowManager {
         monitor.currentQueryWindow = { [weak self] in self?.floatingWindow }
         monitor.dismissFloatingWindows = { [weak self] in
             guard let self else { return }
-            for window in windows.values { dismissIfUnpinned(window) }
+            if let window = floatingWindow { dismissIfUnpinned(window) }
         }
-        selection.onQuery = { [weak self] type, text, action in
-            self?.showFloating(type, queryText: text, actionType: action)
+        selection.onQuery = { [weak self] text, action in
+            self?.showFloating(queryText: text, actionType: action)
         }
         selection.start()
         // A Space switch can activate another app without passing through the mouse monitor.
@@ -46,42 +45,8 @@ final class QueryWindowManager {
     let background = BackgroundQuery()
 
     var floatingWindow: QueryWindow? {
-        for type in focusOrder {
-            if let window = windows[type], window.isVisible { return window }
-        }
-        return nil
-    }
-
-    func window(with type: QueryWindowType) -> QueryWindow? {
-        if let existing = windows[type] { return existing }
-        guard type == .fixed || type == .mini else { return nil }
-        let window = QueryWindow(type: type)
-        windows[type] = window
+        guard let window = cachedWindow, window.isVisible else { return nil }
         return window
-    }
-
-    func showMainWindowIfNeeded() {
-        let hide = config.hideMainWindow
-        NSApp.setActivationPolicy(hide ? .accessory : .regular)
-        guard !hide else { return }
-        let main = windows[.main] ?? QueryWindow(type: .main)
-        if windows[.main] == nil {
-            windows[.main] = main
-            main.center()
-        }
-        main.makeKeyAndOrderFront(nil)
-        becameKey(main)
-    }
-
-    func destroyMainWindow() {
-        NSApp.setActivationPolicy(.accessory)
-        focusOrder.removeAll { $0 == .main }
-        windows.removeValue(forKey: .main)?.close()
-    }
-
-    func becameKey(_ window: QueryWindow) {
-        focusOrder.removeAll { $0 == window.windowType }
-        focusOrder.insert(window.windowType, at: 0)
     }
 
     func focus(_ window: QueryWindow) {
@@ -91,21 +56,14 @@ final class QueryWindowManager {
     }
 
     func updateWindowsTitlebarButtonsToolTip() {
-        for window in windows.values { window.titleBar.updateShortcutButtonsToolTip() }
+        cachedWindow?.titleBar.updateShortcutButtonsToolTip()
     }
 
     func showFloating(
-        _ type: QueryWindowType, queryText text: String?, autoQuery: Bool? = nil, actionType action: ActionType,
-        atTopLeftOf sourceScreen: NSScreen? = nil
+        queryText text: String?, autoQuery: Bool? = nil, actionType action: ActionType
     ) {
-        guard let window = window(with: type) else { return }
-        let location: CGPoint
-        if let sourceScreen {
-            placement.use(sourceScreen)
-            location = QueryWindowGeometry.topLeft(sourceScreen.visibleFrame)
-        } else {
-            location = placement.topLeft(for: window, avoidingSelectionIcon: selection.iconVisible)
-        }
+        let window = translationWindow()
+        let location = placement.topLeft(for: window, avoidingSelectionIcon: selection.iconVisible)
         let isSelection = action == .autoSelectQuery || action == .shortcutQuery
         var query = text?.removeInvisibleChar().trim()
         if let value = query, !value.isEmpty {
@@ -128,7 +86,7 @@ final class QueryWindowManager {
             focus(window)
         } else {
             controller.reset()
-            let followsMouse = isSelection && !query.isEmpty && placement.followsMouse(type)
+            let followsMouse = isSelection && !query.isEmpty && placement.followsMouse
             if followsMouse, let screen = QueryWindowGeometry.mouseScreen {
                 placement.use(screen)
                 controller.updateQueryTextAndParagraphStyle(query, actionType: action)
@@ -149,11 +107,7 @@ final class QueryWindowManager {
     func inputTranslate() {
         rememberApplication()
         guard !Screenshot.shared.isTakingScreenshot else { return }
-        toggle(config.shortcutSelectTranslateWindowType, clear: config.clearInput)
-    }
-
-    func showMiniFloatingWindow() {
-        toggle(config.mouseSelectTranslateWindowType, clear: false)
+        toggle(clear: config.clearInput)
     }
 
     func selectTextTranslate() {
@@ -184,12 +138,12 @@ final class QueryWindowManager {
         }
     }
 
-    func pasteboardTranslate(_ type: QueryWindowType) {
+    func pasteboardTranslate() {
         let pasteboard = NSPasteboard.general
         if let image = pasteboard.image {
             showImage(image, action: .pasteboardOCR, screen: nil, point: .zero)
         } else if !pasteboard.string.isEmpty {
-            showFloating(type, queryText: pasteboard.string, autoQuery: true, actionType: .pasteboardTranslate)
+            showFloating(queryText: pasteboard.string, autoQuery: true, actionType: .pasteboardTranslate)
         }
     }
 
@@ -208,7 +162,7 @@ final class QueryWindowManager {
     }
 
     func dismissIfUnpinned(_ window: QueryWindow) {
-        if !window.isPinned, window.windowType != .main { close(window) }
+        if !window.isPinned { close(window) }
     }
 
     func closeFloatingWindow() {
@@ -216,15 +170,15 @@ final class QueryWindowManager {
     }
 
     func close(_ window: QueryWindow) {
-        guard window.isVisible, closing.insert(window.windowType).inserted else { return }
-        defer { closing.remove(window.windowType) }
+        guard window.isVisible, !closing else { return }
+        closing = true
+        defer { closing = false }
         // A resign-key dismissal must not take focus back from the incoming panel.
         let restoreFocus = window.isKeyWindow && settingsWindow == nil
         window.isPinned = false
         window.close()
-        focusOrder.removeAll { $0 == window.windowType }
+        scheduleRelease(of: window)
         if restoreFocus { activeLastFrontmostApplication() }
-        window.scheduleDocumentDiscard()
     }
 
     func activeLastFrontmostApplication() {
@@ -236,11 +190,11 @@ final class QueryWindowManager {
 
     // MARK: Private
 
+    private var releaseTask: Task<(), Never>?
     private let config = MyConfiguration.shared
     private lazy var selection = QuerySelection(placement: placement)
-    private var windows: [QueryWindowType: QueryWindow] = [:]
-    private var focusOrder: [QueryWindowType] = []
-    private var closing: Set<QueryWindowType> = []
+    private var cachedWindow: QueryWindow?
+    private var closing = false
     private var lastApplication: NSRunningApplication?
     private var activationObserver: NSObjectProtocol?
 
@@ -248,23 +202,45 @@ final class QueryWindowManager {
         NSApp.windows.first { $0.identifier?.rawValue == "com_apple_SwiftUI_Settings_window" && $0.isVisible }
     }
 
+    private func translationWindow() -> QueryWindow {
+        releaseTask?.cancel()
+        if let cachedWindow { return cachedWindow }
+        let window = QueryWindow()
+        cachedWindow = window
+        return window
+    }
+
+    /// Keep quick reopen fast without retaining the entire result hierarchy indefinitely.
+    private func scheduleRelease(of window: QueryWindow) {
+        releaseTask?.cancel()
+        releaseTask = Task { [weak self, weak window] in
+            do { try await Task.sleep(for: .seconds(60)) } catch { return }
+            guard let self, let window, cachedWindow === window, !window.isVisible else { return }
+            guard !config.keepPrevResultWhenEmpty, config.clearInput else {
+                window.controller.discardResultViews()
+                return
+            }
+            window.controller.clearAll()
+            cachedWindow = nil
+        }
+    }
+
     private func rememberApplication() {
         let app = NSWorkspace.shared.frontmostApplication
         if app?.bundleIdentifier != Bundle.main.bundleIdentifier { lastApplication = app }
     }
 
-    private func toggle(_ type: QueryWindowType, clear: Bool) {
-        if let window = floatingWindow, window.windowType == type {
+    private func toggle(clear: Bool) {
+        if let window = floatingWindow {
             close(window)
         } else {
-            showFloating(type, queryText: clear ? "" : nil, actionType: .none)
+            showFloating(queryText: clear ? "" : nil, actionType: .none)
         }
     }
 
     private func showImage(_ image: NSImage, action: ActionType, screen: NSScreen?, point: CGPoint) {
-        let type = config.shortcutSelectTranslateWindowType
-        guard let window = window(with: type) else { return }
-        let target = placement.followsMouse(type) && !window.isPinned ? screen : nil
+        let window = translationWindow()
+        let target = placement.followsMouse && !window.isPinned ? screen : nil
         if let target {
             window.resultGrowthAnchor = nil
             placement.use(target)
@@ -277,7 +253,7 @@ final class QueryWindowManager {
             let top = CGPoint(x: point.x, y: min(point.y, target.visibleFrame.maxY))
             present(window, at: top, allowingGrowth: true)
         } else {
-            showFloating(type, queryText: nil, actionType: action)
+            showFloating(queryText: nil, actionType: action)
         }
         window.controller.startOCRImage(
             image, actionType: action, autoQuery: config.autoQueryOCRText, captureScreen: screen
@@ -291,12 +267,7 @@ final class QueryWindowManager {
         settingsWindow?.close()
         placement.place(window, at: top, allowingGrowth: allowingGrowth)
         window.level = .modalPanel
-        if let main = windows[.main], main !== window {
-            main.controller.cancelAutoQuery()
-            main.orderOut(nil)
-        }
         window.makeKeyAndOrderFront(nil)
         window.controller.focusInputTextView()
-        becameKey(window)
     }
 }

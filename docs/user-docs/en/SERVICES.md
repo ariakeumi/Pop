@@ -23,8 +23,6 @@ The Services settings use these access types:
 
 | Service | Access | Notes |
 | --- | --- | --- |
-| Apple Dictionary | No key | Queries dictionaries enabled in the macOS Dictionary app. |
-| MDict | No key | Queries user-imported MDX/MDD dictionaries directly. |
 | Youdao | No key | Online dictionary lookup and the default TTS service. |
 
 ## AI translation
@@ -42,7 +40,7 @@ To keep translation and proofreading separate, leave Ollama configured for trans
 
 1. Set the endpoint to `http://localhost:11434/v1/chat/completions` and enter the exact name of an installed model, such as `llama3.2:latest`. The default local Ollama server needs no authentication. Enter `ollama` as a placeholder in the API key field.
 2. Enable custom prompts. Set the system prompt to “Rewrite the text in its original language for clarity and fluency. Preserve its meaning. Return only the revised text.” Leave the user prompt blank to send the original input.
-3. Enable proofreading in the windows where you want it. For proofreading alone, disable the other services in that window.
+3. Enable proofreading. For proofreading alone, disable the other services.
 
 ## CLI
 
@@ -81,7 +79,7 @@ GitHub Copilot and Antigravity run translations separately from your regular cha
 ## Configuration tips
 
 1. Keep only a few frequently used services enabled to avoid unnecessary requests for each query.
-2. For private or offline workflows, consider Apple Dictionary, MDict, Apple offline translation,
+2. For private or offline workflows, consider Apple offline translation,
    or Ollama running on this Mac. Disable online services that would query the same text.
 3. Check the target language, model, and prompt settings for AI services. Language coverage differs
    between services.
@@ -93,6 +91,4 @@ GitHub Copilot and Antigravity run translations separately from your regular cha
 ## Related documentation
 
 - [Complete usage guide](./GUIDE.md)
-- [Use Apple Dictionary in Easydict](./How-to-use-macOS-system-dictionary-in-Easydict.md)
-- [Use MDict in Easydict](./How-to-use-MDict-in-Easydict.md)
 - [Use Apple Translate in Easydict](./How-to-use-macOS-system-translation-in-Easydict.md)

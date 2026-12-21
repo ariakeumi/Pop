@@ -59,14 +59,8 @@ class MyConfiguration {
     @DefaultsWrapper(.enableForceGetSelectedText) var enableForceGetSelectedText: Bool
     @DefaultsWrapper(.clickQuery) var clickQuery: Bool
 
-    @DefaultsWrapper(.mouseSelectTranslateWindowType) var mouseSelectTranslateWindowType:
-        QueryWindowType
-    @DefaultsWrapper(.shortcutSelectTranslateWindowType) var shortcutSelectTranslateWindowType:
-        QueryWindowType
     @DefaultsWrapper(.fixedWindowPosition) var fixedWindowPosition: WindowPosition
-    @DefaultsWrapper(.miniWindowPosition) var miniWindowPosition: WindowPosition
     @DefaultsWrapper(.pinWindowWhenDisplayed) var pinWindowWhenDisplayed
-    @DefaultsWrapper(.hideMainWindow) var hideMainWindow: Bool
 
     @DefaultsWrapper(.clearQueryWhenInputTranslate) var clearInput: Bool
     @DefaultsWrapper(.keepPrevResultWhenSelectTranslateTextIsEmpty) var keepPrevResultWhenEmpty:
@@ -92,7 +86,6 @@ class MyConfiguration {
 
     @DefaultsWrapper(.showGoogleQuickLink) var showGoogleQuickLink: Bool
     @DefaultsWrapper(.showEudicQuickLink) var showEudicQuickLink: Bool
-    @DefaultsWrapper(.showAppleDictionaryQuickLink) var showAppleDictionaryQuickLink: Bool
     @DefaultsWrapper(.showQuickActionButton) var showQuickActionButton: Bool
 
     @DefaultsWrapper(.appearanceType) var appearance: AppearanceType
@@ -110,7 +103,6 @@ class MyConfiguration {
     @DefaultsWrapper(.enableAppleOfflineTranslation) var enableAppleOfflineTranslation: Bool
     @DefaultsWrapper(.isScreenshotTipLayerHidden) var isScreenshotTipLayerHidden: Bool
     @DefaultsWrapper(.formerFixedScreenVisibleFrame) var formerFixedScreenVisibleFrame: CGRect
-    @DefaultsWrapper(.formerMiniScreenVisibleFrame) var formerMiniScreenVisibleFrame: CGRect
     @DefaultsWrapper(.enableAnkiConnect) var enableAnkiConnect: Bool
 
     @DefaultsWrapper(.preferAppleScriptAPI) var preferAppleScriptAPI: Bool
@@ -123,7 +115,6 @@ class MyConfiguration {
 
     @ShortcutWrapper(.pinShortcut) var pinShortcutString: String
     @ShortcutWrapper(.googleShortcut) var googleShortcutString: String
-    @ShortcutWrapper(.appleDictionaryShortcut) var appleDictShortcutString: String
     @ShortcutWrapper(.eudicShortcut) var eudicDictShortcutString: String
 
     let updater = GlobalContext.shared.updaterController.updater
@@ -214,14 +205,6 @@ class MyConfiguration {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.didSetClickQuery()
-            }
-            .store(in: &cancellables)
-
-        Defaults.publisher(.hideMainWindow, options: [])
-            .removeDuplicates()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                self?.didSetHideMainWindow()
             }
             .store(in: &cancellables)
 
@@ -321,14 +304,6 @@ class MyConfiguration {
             }
             .store(in: &cancellables)
 
-        Defaults.publisher(.showAppleDictionaryQuickLink, options: [])
-            .removeDuplicates()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                self?.didSetShowAppleDictionaryQuickLink()
-            }
-            .store(in: &cancellables)
-
         Defaults.publisher(.showQuickActionButton, options: [])
             .removeDuplicates()
             .receive(on: DispatchQueue.main)
@@ -350,22 +325,6 @@ class MyConfiguration {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.didSetFixedWindowPosition()
-            }
-            .store(in: &cancellables)
-
-        Defaults.publisher(.mouseSelectTranslateWindowType, options: [])
-            .removeDuplicates()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                self?.didSetMouseSelectTranslateWindowType()
-            }
-            .store(in: &cancellables)
-
-        Defaults.publisher(.shortcutSelectTranslateWindowType, options: [])
-            .removeDuplicates()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                self?.didSetShortcutSelectTranslateWindowType()
             }
             .store(in: &cancellables)
 
@@ -412,7 +371,6 @@ class MyConfiguration {
         Defaults.publisher(
             keys: [
                 .pinShortcut,
-                .appleDictionaryShortcut,
                 .googleShortcut,
                 .eudicShortcut,
             ],
@@ -487,14 +445,6 @@ extension MyConfiguration {
         logSettings(["automatically_checks_for_updates": automaticallyChecksForUpdates])
     }
 
-    fileprivate func didSetHideMainWindow() {
-        if hideMainWindow {
-            MainActor.assumeIsolated { QueryWindowManager.shared.destroyMainWindow() }
-        }
-
-        logSettings(["hide_main_window": hideMainWindow])
-    }
-
     fileprivate func didSetAutoQueryOCRText() {
         logSettings(["auto_query_ocr_text": autoQueryOCRText])
     }
@@ -545,11 +495,6 @@ extension MyConfiguration {
         logSettings(["show_eudic_link": showEudicQuickLink])
     }
 
-    fileprivate func didSetShowAppleDictionaryQuickLink() {
-        postUpdateQuickLinkButtonNotification()
-        logSettings(["show_apple_dictionary_link": showAppleDictionaryQuickLink])
-    }
-
     func didSetShowSettingQuickLink() {
         postUpdateQuickLinkButtonNotification()
 
@@ -562,14 +507,6 @@ extension MyConfiguration {
 
     fileprivate func didSetFixedWindowPosition() {
         logSettings(["show_fixed_window_position": fixedWindowPosition.rawValue])
-    }
-
-    fileprivate func didSetMouseSelectTranslateWindowType() {
-        logSettings(["show_mouse_window_type": mouseSelectTranslateWindowType.rawValue])
-    }
-
-    fileprivate func didSetShortcutSelectTranslateWindowType() {
-        logSettings(["show_shortcut_window_type": shortcutSelectTranslateWindowType.rawValue])
     }
 
     fileprivate func didSetAllowCrashLog() {

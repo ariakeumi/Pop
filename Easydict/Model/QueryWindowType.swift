@@ -10,35 +10,14 @@ import Defaults
 import Foundation
 
 /// Raw values are part of the on-disk keys for window settings and service lists.
-public enum QueryWindowType: Int, Defaults.Serializable, CustomLocalizedStringResourceConvertible, Sendable {
+public enum QueryWindowType: Int, Defaults.Serializable, Sendable {
     case none = -1
-    case main = 0
-    case mini = 1
     case fixed = 2
-
-    // MARK: Public
-
-    public static let availableOptions: [Self] = [.mini, .fixed]
-
-    public var localizedStringResource: LocalizedStringResource {
-        switch self {
-        case .fixed:
-            "fixed_window"
-        case .main:
-            "main_window"
-        case .mini:
-            "mini_window"
-        case .none:
-            "none_window"
-        }
-    }
 
     // MARK: Internal
 
     var analyticsName: String {
         switch self {
-        case .main: "main_window"
-        case .mini: "mini_window"
         case .fixed: "fixed_window"
         case .none: "none_window"
         }

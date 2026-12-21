@@ -19,17 +19,11 @@ final class QueryWindowPlacement {
         didSet { QueryWindowMetrics.shared.updateScreen(screen) }
     }
 
+    var followsMouse: Bool { config.fixedWindowPosition == .mouse }
+
     func use(_ display: NSScreen) {
         QueryWindowMetrics.shared.updateScreen(display)
         visibleFrame = display.visibleFrame
-    }
-
-    func followsMouse(_ type: QueryWindowType) -> Bool {
-        switch type {
-        case .fixed: config.fixedWindowPosition == .mouse
-        case .mini: config.miniWindowPosition == .mouse
-        default: false
-        }
     }
 
     func selectionIconOrigin(_ size: CGSize) -> CGPoint {
@@ -46,8 +40,7 @@ final class QueryWindowPlacement {
 
     func topLeft(for window: QueryWindow, avoidingSelectionIcon: Bool) -> CGPoint {
         let type = window.windowType
-        guard type == .fixed || type == .mini else { return CGPoint(x: 100, y: 500) }
-        let position = type == .fixed ? config.fixedWindowPosition : config.miniWindowPosition
+        let position = config.fixedWindowPosition
         visibleFrame = screen?.visibleFrame ?? visibleFrame
         switch position {
         case .right:
@@ -59,7 +52,7 @@ final class QueryWindowPlacement {
             )
         case .former:
             let savedFrame = QueryWindowMetrics.shared.frame(for: type)
-            let saved = type == .fixed ? config.formerFixedScreenVisibleFrame : config.formerMiniScreenVisibleFrame
+            let saved = config.formerFixedScreenVisibleFrame
             let center = CGPoint(x: savedFrame.midX, y: savedFrame.midY)
             if let display = NSScreen.screens.first(where: { $0.visibleFrame.contains(center) }) {
                 visibleFrame = display.visibleFrame

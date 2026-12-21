@@ -44,30 +44,8 @@ class QueryMenuTextView: NSTextView {
     @objc
     private func queryInApp(_ item: NSMenuItem) {
         guard let text = item.representedObject as? String, let source = window as? QueryWindow else { return }
-        let manager = QueryWindowManager.shared
-        let config = MyConfiguration.shared
         let current = source.windowType
-        let other = current == config.mouseSelectTranslateWindowType
-            ? config.shortcutSelectTranslateWindowType : config.mouseSelectTranslateWindowType
-        if current == other {
-            source.controller.startQueryText(text, actionType: .invokeQuery)
-        } else {
-            source.isPinned = true
-            if let destination = manager.window(with: other), destination.isPinned {
-                manager.focus(destination)
-                destination.controller.startQueryText(
-                    text,
-                    actionType: .invokeQuery
-                )
-            } else {
-                manager.showFloating(
-                    other,
-                    queryText: text,
-                    actionType: .invokeQuery,
-                    atTopLeftOf: source.screen ?? QueryWindowMetrics.shared.screen
-                )
-            }
-        }
+        source.controller.startQueryText(text, actionType: .invokeQuery)
         AnalyticsService.logEvent(withName: "query_in_app", parameters: ["floating_window_type": current.rawValue])
     }
 }

@@ -17,7 +17,7 @@ final class QueryServiceConfiguration: Codable {
         type: ServiceType,
         enabled: Bool = true,
         enabledQuery: Bool = true,
-        windowType: QueryWindowType = .main
+        windowType: QueryWindowType = .fixed
     ) {
         self.uuid = uuid
         self.type = type
@@ -30,17 +30,17 @@ final class QueryServiceConfiguration: Codable {
     /// - Parameter decoder: Decoder providing stored values.
     required init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        let decodedType = try container.decodeIfPresent(String.self, forKey: .type) ?? ServiceType.appleDictionary
-            .rawValue
+        // Missing type information is recovered from the storage key by the legacy decoder.
+        let decodedType = try container.decode(String.self, forKey: .type)
         let decodedUUID = try container.decodeIfPresent(String.self, forKey: .uuid) ?? ""
-        let windowTypeValue = try container.decodeIfPresent(Int.self, forKey: .windowType) ?? QueryWindowType.main
+        let windowTypeValue = try container.decodeIfPresent(Int.self, forKey: .windowType) ?? QueryWindowType.fixed
             .rawValue
 
         self.uuid = decodedUUID
         self.type = ServiceType(rawValue: decodedType)
         self.enabled = try container.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
         self.enabledQuery = try container.decodeIfPresent(Bool.self, forKey: .enabledQuery) ?? true
-        self.windowType = QueryWindowType(rawValue: windowTypeValue) ?? .main
+        self.windowType = QueryWindowType(rawValue: windowTypeValue) ?? .fixed
     }
 
     // MARK: Internal

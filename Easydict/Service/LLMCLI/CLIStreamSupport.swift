@@ -340,9 +340,7 @@ class CLIService: StreamService {
     @MainActor
     static func updateRuntimes() {
         CodexService.updateRuntime()
-        let enabled = Set([QueryWindowType.fixed, .mini, .main].flatMap { window in
-            LocalStorage.shared().enabledServiceTypeIDs(window).map { ServiceIdentifier($0).serviceType }
-        })
+        let enabled = Set(LocalStorage.shared().enabledServiceTypeIDs(.fixed).map { ServiceIdentifier($0).serviceType })
         ClaudeCodeRunner.configure(enabled: enabled.contains(.claudeCode))
         runtimeRevision += 1
         let revision = runtimeRevision

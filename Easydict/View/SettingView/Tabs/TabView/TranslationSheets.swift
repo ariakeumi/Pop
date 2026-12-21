@@ -28,7 +28,6 @@ struct TranslationShortcutsSheet: View {
     private var additionalGlobalActions: [ShortcutAction] {
         [
             .toggleAutoSelectText,
-            .showMiniWindow,
             .translateAndReplace,
             .polishAndReplace,
         ]
@@ -42,11 +41,6 @@ struct WindowDisplaySheet: View {
     // MARK: Internal
 
     var body: some View {
-        let enableMainWindowBinding = Binding<Bool>(
-            get: { !hideMainWindow },
-            set: { hideMainWindow = !$0 }
-        )
-
         Form {
             Section {
                 Picker(
@@ -59,18 +53,7 @@ struct WindowDisplaySheet: View {
                     }
                 }
 
-                Picker(
-                    "setting.advance.window.mini_window_position",
-                    selection: $miniWindowPosition
-                ) {
-                    ForEach(WindowPosition.allCases, id: \.rawValue) { option in
-                        Text(option.localizedStringResource)
-                            .tag(option)
-                    }
-                }
-
                 Toggle("setting.advance.pin_window_when_showing", isOn: $pinWindowWhenDisplayed)
-                Toggle("setting.window.enable_main_window", isOn: enableMainWindowBinding)
 
                 Picker(
                     "setting.advance.window.max_height_percentage",
@@ -107,7 +90,6 @@ struct WindowDisplaySheet: View {
             Section {
                 Toggle("show_google_quick_link", isOn: $showGoogleQuickLink)
                 Toggle("show_eudic_quick_link", isOn: $showEudicQuickLink)
-                Toggle("show_apple_dictionary_quick_link", isOn: $showAppleDictionaryQuickLink)
                 Toggle("show_setting_quick_link", isOn: $showQuickActionButton)
             } header: {
                 Text("setting.general.quick_link.header")
@@ -119,16 +101,13 @@ struct WindowDisplaySheet: View {
     // MARK: Private
 
     @Default(.fixedWindowPosition) private var fixedWindowPosition
-    @Default(.miniWindowPosition) private var miniWindowPosition
     @Default(.pinWindowWhenDisplayed) private var pinWindowWhenDisplayed
-    @Default(.hideMainWindow) private var hideMainWindow
     @Default(.maxWindowHeightPercentage) private var maxWindowHeightPercentageValue
 
     @Default(.enableMarkdownRendering) private var enableMarkdownRendering
 
     @Default(.showGoogleQuickLink) private var showGoogleQuickLink
     @Default(.showEudicQuickLink) private var showEudicQuickLink
-    @Default(.showAppleDictionaryQuickLink) private var showAppleDictionaryQuickLink
     @Default(.showQuickActionButton) private var showQuickActionButton
 }
 

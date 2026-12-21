@@ -20,7 +20,6 @@ public enum ShortcutAction: String, Identifiable, CaseIterable {
     case snipTranslate
     case selectTranslate
     case toggleAutoSelectText
-    case showMiniWindow
     case pasteboardTranslate
     case polishAndReplace
     case translateAndReplace
@@ -46,7 +45,6 @@ public enum ShortcutAction: String, Identifiable, CaseIterable {
     case decreaseFontSize
     case google
     case eudic
-    case appleDic
 
     // MARK: Public
 
@@ -60,7 +58,6 @@ extension ShortcutAction {
         .snipTranslate,
         .selectTranslate,
         .toggleAutoSelectText,
-        .showMiniWindow,
         .pasteboardTranslate,
         .polishAndReplace,
         .translateAndReplace,
@@ -163,7 +160,7 @@ extension ShortcutAction {
                 titleKey: "menu_pasteboard_translate",
                 icon: .docOnClipboard,
                 defaultsKey: .pasteboardTranslateShortcut,
-                action: { QueryWindowManager.shared.pasteboardTranslate(.fixed) }
+                action: { QueryWindowManager.shared.pasteboardTranslate() }
             ),
             .polishAndReplace: .init(
                 titleKey: "menu_polish_and_replace",
@@ -176,12 +173,6 @@ extension ShortcutAction {
                 icon: .arrowLeftArrowRightSquare,
                 defaultsKey: .translateAndReplaceShortcut,
                 action: { await ActionManager.shared.translateAndReplace() }
-            ),
-            .showMiniWindow: .init(
-                titleKey: "menu_show_mini_window",
-                icon: .dockRectangle,
-                defaultsKey: .showMiniWindowShortcut,
-                action: { QueryWindowManager.shared.showMiniFloatingWindow() }
             ),
 
             // OCR specific shortcuts
@@ -299,14 +290,6 @@ extension ShortcutAction {
                 defaultsKey: .eudicShortcut,
                 action: {
                     OpenLinkButton.open(OpenLinkButton.eudic, in: QueryWindowManager.shared.floatingWindow)
-                }
-            ),
-            .appleDic: .init(
-                titleKey: "open_in_apple_dictionary",
-                icon: .book,
-                defaultsKey: .appleDictionaryShortcut,
-                action: {
-                    OpenLinkButton.open(OpenLinkButton.dictionary, in: QueryWindowManager.shared.floatingWindow)
                 }
             ),
         ]

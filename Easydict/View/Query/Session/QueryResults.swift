@@ -141,15 +141,14 @@ final class QueryResults {
         if !result.isCombinedOCRInProgress {
             let awaitingStream = row.service.isStream() && !result.isStreamFinished
                 && !result.hasShowingResult && result.error == nil
-            result.isLoading = row.awaitingDictionary || awaitingStream
+            result.isLoading = awaitingStream
         }
         onRefresh?(row, growth)
         guard row === first, !text.isEmpty, row.consumeCompletion() else { return }
         if record, config.enableQueryRecords, let historyID {
             QueryRecordManager.shared.updateTranslatedResult(result, for: historyID, in: .history)
         }
-        if result.dictionaryEntry != nil || result.translatedText?.isEmpty == false || result.htmlString?
-            .isEmpty == false {
+        if result.dictionaryEntry != nil || result.translatedText?.isEmpty == false {
             VocabularyNotebookService.shared.append(queryModel: model, result: result)
         }
         if config.autoCopyFirstTranslatedText { row.copyWhenReady() }
@@ -189,6 +188,5 @@ final class QueryResults {
     private func retire(_ row: ResultRowState) {
         (row.service as? StreamService)?.cancelSubscribers()
         row.stopPlayback()
-        row.discardDocument()
     }
 }

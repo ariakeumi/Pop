@@ -12,8 +12,6 @@ import Testing
 @MainActor
 @Suite("Query result lifetime", .tags(.unit))
 struct ResultRowTests {
-    // MARK: Internal
-
     @Test("Queued stream callbacks consume completion once per request and reset")
     func streamCompletion() {
         let row = ResultRowState(service: OpenAIService(), onlyService: true)
@@ -98,57 +96,5 @@ struct ResultRowTests {
         model.inputText = "Replacement"
         #expect(session.results.prepareExpansion(row))
         #expect(stopped && row.isExpanded && !row.result.isLoading)
-    }
-
-    @Test("An old WebKit navigation cannot deliver dictionary text to a replacement query", .timeLimit(.minutes(1)))
-    func replacingDictionaryEntry() async throws {
-        let service = MDictService()
-        let row = ResultRowState(service: service, onlyService: true)
-        defer { row.discardDocument() }
-        try render("Obsolete definition", in: row)
-        service.resetServiceResult()
-        try render("Replacement definition", in: row)
-        await waitForText(in: row)
-        #expect(row.result.copiedText?.trim() == "Replacement definition")
-        #expect(row.documentHeight > 0 && !row.awaitingDictionary)
-    }
-
-    @Test("A dictionary measured while folded is ready for reverse translation on reopening", .timeLimit(.minutes(1)))
-    func foldWhileMeasuringDictionary() async throws {
-        let row = ResultRowState(service: MDictService(), onlyService: true)
-        defer { row.discardDocument() }
-        let model = row.result.queryModel
-        model.inputText = "good"
-        row.result.queryText = model.queryText
-        row.result.isLoading = true
-        try render("pleasant, enjoyable", in: row)
-        row.toggle()
-        await waitForText(in: row)
-        #expect(!row.isExpanded && !row.result.isLoading)
-        row.toggle()
-        model.userSourceLanguage = .auto
-        model.userTargetLanguage = .auto
-        let reverse = try #require(ReverseTranslation(model: model, result: row.result, streaming: false))
-        #expect(reverse.input?.trim() == "pleasant, enjoyable")
-    }
-
-    // MARK: Private
-
-    private func render(_ text: String, in row: ResultRowState) throws {
-        let path = try #require(Bundle.main.url(forResource: "MDictEntryScript", withExtension: "js"))
-        let script = try String(contentsOf: path, encoding: .utf8)
-        row.synchronize()
-        row.isExpanded = true
-        row.result.htmlString = "<html><head><script>\(script)</script></head><body>\(text)</body></html>"
-        _ = row.dictionaryView(width: 384)
-    }
-
-    private func waitForText(in row: ResultRowState) async {
-        let (changes, updates) = AsyncStream<()>.makeStream(bufferingPolicy: .bufferingNewest(1))
-        row.onChange = { updates.yield(()) }
-        defer { updates.finish() }
-        for await _ in changes {
-            if row.result.copiedText != nil || row.dictionaryFailed { break }
-        }
     }
 }

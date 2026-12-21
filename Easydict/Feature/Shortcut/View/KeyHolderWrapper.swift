@@ -132,7 +132,6 @@ extension KeyHolderWrapper {
                 .selectTranslate: DefaultsKeyWrapper(.selectionShortcut),
                 .toggleAutoSelectText: DefaultsKeyWrapper(.toggleAutoSelectTextShortcut),
                 .silentScreenshotOCR: DefaultsKeyWrapper(.silentScreenshotOCRShortcut),
-                .showMiniWindow: DefaultsKeyWrapper(.showMiniWindowShortcut),
                 .pasteboardTranslate: DefaultsKeyWrapper(.pasteboardTranslateShortcut),
                 .translateAndReplace: DefaultsKeyWrapper(.translateAndReplaceShortcut),
                 .polishAndReplace: DefaultsKeyWrapper(.polishAndReplaceShortcut),
@@ -153,7 +152,6 @@ extension KeyHolderWrapper {
                 .decreaseFontSize: DefaultsKeyWrapper(.decreaseFontSize),
                 .google: DefaultsKeyWrapper(.googleShortcut),
                 .eudic: DefaultsKeyWrapper(.eudicShortcut),
-                .appleDic: DefaultsKeyWrapper(.appleDictionaryShortcut),
             ]
         }
 

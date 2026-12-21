@@ -150,10 +150,8 @@ final class CodexService: CLIService {
 
     /// The process is shared across all windows and service identifiers.
     static var isEnabledInAnyWindow: Bool {
-        [QueryWindowType.fixed, .mini, .main].contains { window in
-            LocalStorage.shared().enabledServiceTypeIDs(window).contains {
-                ServiceIdentifier($0).serviceType == .codexCLI
-            }
+        LocalStorage.shared().enabledServiceTypeIDs(.fixed).contains {
+            ServiceIdentifier($0).serviceType == .codexCLI
         }
     }
 

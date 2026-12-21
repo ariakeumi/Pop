@@ -32,30 +32,6 @@ struct SelectionTab: View {
             }
 
             Section {
-                Picker(
-                    "setting.advance.window.mouse_select_translate_window_type",
-                    selection: $mouseSelectTranslateWindowType
-                ) {
-                    ForEach(QueryWindowType.availableOptions, id: \.rawValue) { option in
-                        Text(option.localizedStringResource)
-                            .tag(option)
-                    }
-                }
-
-                Picker(
-                    "setting.advance.window.shortcut_select_translate_window_type",
-                    selection: $shortcutSelectTranslateWindowType
-                ) {
-                    ForEach(QueryWindowType.availableOptions, id: \.rawValue) { option in
-                        Text(option.localizedStringResource)
-                            .tag(option)
-                    }
-                }
-            } header: {
-                Text("setting.selection.window.header")
-            }
-
-            Section {
                 SheetChevronRow(
                     "setting.translation.sheet.selection_and_replacement",
                     width: 580
@@ -82,8 +58,6 @@ struct SelectionTab: View {
     @Default(.autoShowQueryIcon) private var autoShowQueryIcon
     @Default(.autoQuerySelectedText) private var autoQuerySelectedText
     @Default(.clickQuery) private var clickQuery
-    @Default(.mouseSelectTranslateWindowType) private var mouseSelectTranslateWindowType
-    @Default(.shortcutSelectTranslateWindowType) private var shortcutSelectTranslateWindowType
 }
 
 // MARK: - IconTriggerConditionSheet

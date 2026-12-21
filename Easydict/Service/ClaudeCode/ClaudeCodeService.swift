@@ -133,9 +133,7 @@ final class ClaudeCodeService: CLIService {
             try await ClaudeCodeRunner.fetchModelCatalog()
         },
         isEnabled: {
-            [QueryWindowType.main, .mini, .fixed].contains {
-                LocalStorage.shared().enabledServiceTypeIDs($0).contains(ServiceType.claudeCode.rawValue)
-            }
+            LocalStorage.shared().enabledServiceTypeIDs(.fixed).contains(ServiceType.claudeCode.rawValue)
         }
     )
 

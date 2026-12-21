@@ -6,7 +6,7 @@
 
 ## 背景
 
-Easydict 长期按功能增量演进，曾出现顶层入口膨胀、装饰性彩色方块图标墙、职责混杂的开关，以及自定义分栏与系统表单留白错位等问题。本文沉淀适用于全应用所有用户界面（查词与主窗口、设置窗口、独立面板、模态弹窗与菜单入口）的长期 UI 设计原则与工程护栏，确保后续界面改动持续保持简洁、优雅、原生、低认知负担。
+Easydict 长期按功能增量演进，曾出现顶层入口膨胀、装饰性彩色方块图标墙、职责混杂的开关，以及自定义分栏与系统表单留白错位等问题。本文沉淀适用于全应用所有用户界面（翻译窗口、设置窗口、独立面板、模态弹窗与菜单入口）的长期 UI 设计原则与工程护栏，确保后续界面改动持续保持简洁、优雅、原生、低认知负担。
 
 > 技术框架选型（SwiftUI 与 Swift + AppKit 边界）见 [`coding-guidelines.md`](../agents/coding-guidelines.md)；查词窗口的定位与结果增长算法见 [`query-window-placement.md`](query-window-placement.md)。
 
@@ -41,7 +41,7 @@ Easydict 长期按功能增量演进，曾出现顶层入口膨胀、装饰性�
 
 - **选项准入纪律**：新增可见 UI 选项或入口前先判断其长期用户价值。不将内部启发式常量、开发调试标志或极少使用的细枝末节暴露到主界面；暂留观察的旧选项应归入二级视图，不污染主屏。
 - **单一职责与正向文案**：
-  - 开关和选项文案优先使用正向表述（如「启用主窗口」反向绑定既有键 `hideMainWindow`），避免双重否定增加理解成本。
+  - 开关和选项文案优先使用正向表述，避免双重否定增加理解成本。
   - 严禁把不相关的功能或后台副作用（如用户可见的收藏/历史记录 vs. 后台诊断截图留存 vs. 调试日志）捆绑在同一个模糊开关下。
 - **按当前状态动态收敛 UI**：
   - **显式开启的功能**：关闭时同步隐藏其关联入口（如列表查看、快捷添加菜单项）并立即停止新写入与异步回填，同时**保留**用户既有数据不静默删除。
@@ -57,7 +57,7 @@ Easydict 长期按功能增量演进，曾出现顶层入口膨胀、装饰性�
   - `SettingRowLabel`、`SheetChevronTextLabel`、`SheetChevronRow`、`ModalSheetContainer`（`Easydict/View/SettingView/Tabs/TabView/SheetChevronRow.swift`）：统一整行点击、顶部标题、底部右下角突出 `Done` 按钮、键盘触发、`Esc` 关闭与 `locale` 透传。
   - 自带标题和完成按钮的独立配置页（如 `AnkiConnectSettingsView`）直接由 `SheetChevronRow` 承载，不重复包裹 `ModalSheetContainer`，也不嵌套在其他 Sheet 内部。
   - `ShortcutRows` / `ShortcutListSection`（`Easydict/Feature/Shortcut/View/ShortcutListSection.swift`）：在既有 `Section` 内嵌快捷键行时使用 `ShortcutRows`，需要独立分组时才在 `Form` 顶层使用 `ShortcutListSection`。
-- **服务页留白与动态窗口选择器**：`ServiceTab` 外层采用 `.padding(.leading, 40)`、`.padding(.trailing, 20)`，左侧栏 `.padding(.vertical, 20)` 以对齐右侧详情 `Form`；`ServiceTabViewModel.visibleWindowTypes(...)` 固定保留侧悬浮窗口，仅在划词选用迷你窗口时显示 `.mini`，仅在启用主窗口时显示 `.main`（见 `Easydict/View/SettingView/Tabs/TabView/ServiceTab.swift`）。
+- **服务页留白**：`ServiceTab` 外层采用 `.padding(.leading, 40)`、`.padding(.trailing, 20)`，左侧栏 `.padding(.vertical, 20)` 以对齐右侧详情 `Form`。所有翻译入口共用同一份服务列表，服务页不显示窗口选择器。
 - **收藏与历史记录显隐**：由 `enableQueryRecords` 显式控制；关闭时隐藏通用页查看入口与查词窗口标题栏「添加到收藏」，并停止新增历史及异步译文回填（见 `Easydict/View/SettingView/Tabs/TabView/GeneralTab.swift`）。
 
 ## 跨界面工程护栏与验收

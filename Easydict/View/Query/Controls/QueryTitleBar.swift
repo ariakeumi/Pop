@@ -67,7 +67,6 @@ final class QueryTitleBar: NSView {
     func updateShortcutButtonsToolTip() {
         let config = MyConfiguration.shared
         google.toolTip = tooltip("open_in_google", shortcut: config.googleShortcutString)
-        dictionary.toolTip = tooltip("open_in_apple_dictionary", shortcut: config.appleDictShortcutString)
         eudic.toolTip = tooltip("open_in_eudic", shortcut: config.eudicDictShortcutString)
         quickAction.toolTip = NSLocalizedString("quick_action", comment: "")
         refreshPin()
@@ -77,7 +76,6 @@ final class QueryTitleBar: NSView {
 
     private let quickAction = QueryButton(frame: .zero)
     private let google = OpenLinkButton(frame: .zero)
-    private let dictionary = OpenLinkButton(frame: .zero)
     private let eudic = OpenLinkButton(frame: .zero)
     private var shortcuts = [QueryButton]()
     private var pressedPin = false
@@ -123,11 +121,9 @@ final class QueryTitleBar: NSView {
         shortcuts.removeAll(keepingCapacity: true)
         if config.showQuickActionButton { shortcuts.append(quickAction) }
         if config.showGoogleQuickLink { shortcuts.append(google) }
-        if config.showAppleDictionaryQuickLink { shortcuts.append(dictionary) }
         if config.showEudicQuickLink { shortcuts.append(eudic) }
         shortcuts.forEach { addSubview($0) }
         google.link = OpenLinkButton.google
-        dictionary.link = OpenLinkButton.dictionary
         eudic.link = OpenLinkButton.eudic
         refreshIcons()
         updateShortcutButtonsToolTip()
@@ -137,7 +133,6 @@ final class QueryTitleBar: NSView {
     private func refreshIcons() {
         let size = NSSize(width: 20, height: 20)
         google.image = NSImage(named: "google_icon")?.queryImage(size: size)
-        dictionary.image = NSImage(named: ServiceType.appleDictionary.rawValue)?.queryImage(size: size)
         eudic.image = NSImage(named: "Eudic")?.queryImage(size: size)
         quickAction.image = NSImage.querySymbol(.switch2)?.imageWithTintColor(iconTint).queryImage(size: size)
         refreshPin()

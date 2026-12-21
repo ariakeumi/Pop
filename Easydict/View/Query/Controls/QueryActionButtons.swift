@@ -128,7 +128,6 @@ final class OpenLinkButton: QueryButton {
 
     static let google = "https://www.google.com/search?q=%@"
     static let eudic = "eudic://dict/%@"
-    static let dictionary = "dict://%@"
 
     var link: String? {
         didSet { isEnabled = link?.isEmpty == false }
@@ -138,7 +137,7 @@ final class OpenLinkButton: QueryButton {
         guard let window else { return }
         let query = window.controller.session.model.inputText.trim()
         guard let url = Self.destination(link, query: query), NSWorkspace.shared.open(url) else { return }
-        if !window.isPinned, window.windowType != .main {
+        if !window.isPinned {
             QueryWindowManager.shared.close(window)
         }
     }

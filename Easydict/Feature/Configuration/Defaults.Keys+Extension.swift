@@ -46,7 +46,6 @@ extension Defaults.Keys {
         "EZConfiguration_kPronunciationKey",
         default: EnglishPronunciation.us
     )
-    static let hideMainWindow = Key<Bool>("EZConfiguration_kHideMainWindowKey", default: true)
     static let ocrServiceID = Key<String>("EZConfiguration_kOCRServiceID", default: ServiceType.apple.rawValue)
     static let enableQueryRecords = Key<Bool>("EZConfiguration_kEnableQueryRecords", default: false)
     static let settingsSelectedTab = Key<String>("EZConfiguration_kSettingsSelectedTab", default: "general")
@@ -85,9 +84,6 @@ extension Defaults.Keys {
     )
     static let showGoogleQuickLink = Key<Bool>("EZConfiguration_kShowGoogleLinkKey", default: true)
     static let showEudicQuickLink = Key<Bool>("EZConfiguration_kShowEudicLinkKey", default: false)
-    static let showAppleDictionaryQuickLink = Key<Bool>(
-        "EZConfiguration_kShowAppleDictionaryLinkKey", default: false
-    )
     static let showQuickActionButton = Key<Bool>(
         "EZConfiguration_kShowSettingQuickLink", default: true
     )
@@ -96,18 +92,6 @@ extension Defaults.Keys {
     static let fixedWindowPosition = Key<WindowPosition>(
         "EZConfiguration_kShowFixedWindowPositionKey",
         default: .right
-    )
-    static let miniWindowPosition = Key<WindowPosition>(
-        "EZConfiguration_kShowMiniWindowPositionKey",
-        default: .mouse
-    )
-    static let mouseSelectTranslateWindowType = Key<QueryWindowType>(
-        "EZConfiguration_kMouseSelectTranslateWindowTypeKey",
-        default: .fixed
-    )
-    static let shortcutSelectTranslateWindowType = Key<QueryWindowType>(
-        "EZConfiguration_kShortcutSelectTranslateWindowTypeKey",
-        default: .fixed
     )
     static let pinWindowWhenDisplayed = Key<Bool>(
         "EZConfiguration_kPinWindowWhenDisplayed", default: false
@@ -226,11 +210,6 @@ extension Defaults.Keys {
     /// Cannot use NSScreen, so we use CGRect to record the screen visible frame for EZShowWindowPositionFormer
     static var formerFixedScreenVisibleFrame = Key<CGRect>(
         "EZConfiguration_kScreenVisibleFrameKey", default: .zero
-    )
-
-    static var formerMiniScreenVisibleFrame = Key<CGRect>(
-        "EZConfiguration_kFormerMiniScreenVisibleFrameKey",
-        default: .zero
     )
 
     // MARK: - Window Height Limit
@@ -414,7 +393,6 @@ extension Defaults.Keys {
     static let inputShortcut = Key<KeyCombo?>("EZInputShortcutKey_keyHolder")
     // Note: This key value is not suitable for renaming, because it is used in old versions.
     static let silentScreenshotOCRShortcut = Key<KeyCombo?>("EZScreenshotOCRShortcutKey_keyHolder")
-    static let showMiniWindowShortcut = Key<KeyCombo?>("EZShowMiniShortcutKey_keyHolder")
     static let pasteboardTranslateShortcut = Key<KeyCombo?>(
         "EZPasteboardTranslateShortcutKey_keyHolder"
     )
@@ -444,5 +422,4 @@ extension Defaults.Keys {
     static let decreaseFontSize = Key<KeyCombo?>("EZDecreaseFontSizeShortcutKey_keyHolder")
     static let googleShortcut = Key<KeyCombo?>("EZGoogleShortcutKey_keyHolder")
     static let eudicShortcut = Key<KeyCombo?>("EZEudicShortcutKey_keyHolder")
-    static let appleDictionaryShortcut = Key<KeyCombo?>("EZAppleDictionaryShortcutKey_keyHolder")
 }

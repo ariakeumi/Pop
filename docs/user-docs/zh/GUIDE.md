@@ -18,7 +18,6 @@ Easydict 是一款 macOS 词典和翻译应用，支持输入翻译、划词翻�
 | 快捷键划词 | `Option + D` | 查询当前选中的文本 |
 | 截图翻译 | `Option + S` | 框选区域识别文字并翻译 |
 | 静默截图 OCR | `Option + Shift + S` | 识别区域文字并复制到剪贴板 |
-| 显示迷你窗口 | `Option + F` | 打开迷你查询窗口 |
 
 可在“设置 → 翻译 → 更多快捷键”和“设置 → 截图 → 更多快捷键”中修改全局快捷键，或为剪贴板翻译、翻译并替换、润色并替换等操作设置快捷键。
 
@@ -41,9 +40,9 @@ Easydict 是一款 macOS 词典和翻译应用，支持输入翻译、划词翻�
 
 ## 配置服务
 
-打开“设置 → 服务”可添加、启停、排序服务，并为主窗口、悬浮窗口和迷你窗口分别勾选服务。完整服务清单与访问条件见[服务总览](./SERVICES.md)。
+打开“设置 → 服务”可添加、启停、排序服务。所有翻译入口共用一个窗口和一套服务配置。完整服务清单与访问条件见[服务总览](./SERVICES.md)。
 
-专题指南：[Apple Dictionary](./How-to-use-macOS-system-dictionary-in-Easydict.md) · [MDict](./How-to-use-MDict-in-Easydict.md) · [Apple 翻译](./How-to-use-macOS-system-translation-in-Easydict.md)
+专题指南：[Apple 翻译](./How-to-use-macOS-system-translation-in-Easydict.md)
 
 [命令行服务配置](./SERVICES.md#cli)
 
@@ -68,7 +67,7 @@ AI 结果支持 Markdown。你可以复制结果、重试查询或折叠结果�
 | `Command + I` / `Command + S` / `Command + R` | 聚焦输入 / 朗读原文 / 重新查询 |
 | `Command + T` / `Command + P` / `Command + Y` | 交换语言 / 固定窗口 / 隐藏窗口 |
 | `Command + 小键盘 +/-` | 调整结果字号 |
-| `Command + Return` / `Command + Shift + Return` / `Command + Shift + D` | 使用 Google / 欧路 / Apple 词典查询 |
+| `Command + Return` / `Command + Shift + Return` | 使用 Google / 欧路查询 |
 
 ## 常见问题
 

@@ -22,7 +22,7 @@
 
 Easydict is a dictionary and translation app for macOS. Type a word, select text, or capture part of your screen to look up a word or translate a passage.
 
-Compare definitions from Apple Dictionary, translations from DeepL, and AI explanations in one window. [Explore all services](./docs/user-docs/en/SERVICES.md)
+Compare translations from Apple Translate, translations from DeepL, and AI explanations in one window. [Explore all services](./docs/user-docs/en/SERVICES.md)
 
 > [!NOTE]
 > **🙋 We're looking for maintainers**
@@ -84,8 +84,6 @@ brew install --cask easydict
 
 - 📖 [Complete Usage Guide](./docs/user-docs/en/GUIDE.md) - Detailed features, configuration and tips
 - 🌐 [Services Overview](./docs/user-docs/en/SERVICES.md) - Complete service list and access requirements
-- 🍎 [How to use Apple Dictionary](./docs/user-docs/en/How-to-use-macOS-system-dictionary-in-Easydict.md)
-- 📚 [How to use MDict](./docs/user-docs/en/How-to-use-MDict-in-Easydict.md)
 - 🍎 [How to use Apple Translate](./docs/user-docs/en/How-to-use-macOS-system-translation-in-Easydict.md)
 
 ## Feedback and contributions

@@ -50,7 +50,7 @@ open class QueryService {
     open var enabled: Bool = true
 
     open var queryType: QueryTextType = []
-    open var windowType: QueryWindowType = .main
+    open var windowType: QueryWindowType = .fixed
 
     open var queryModel: QueryModel {
         didSet {

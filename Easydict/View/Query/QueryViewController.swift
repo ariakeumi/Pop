@@ -49,10 +49,7 @@ final class QueryViewController: NSViewController {
 
     override func viewWillAppear() {
         super.viewWillAppear()
-        // An idle window may have released its WebViews while keeping the query and HTML.
-        for row in session.results.rows where row.showingDictionary && row.document == nil {
-            table.refresh(row, growth: .none)
-        }
+        if needsResultViews { reload() }
         layout.apply(animated: false)
         AnalyticsService.logWindowAppear(session.windowType)
     }
@@ -82,11 +79,7 @@ final class QueryViewController: NSViewController {
     func togglePlayQueryText() { session.toggleAudio() }
     func toggleTranslationLanguages() { session.reverse() }
     func copyQueryText() { model.inputText.copyAndShowToast(true) }
-    func copyFirstTranslatedText() { session.results.first?.result.copiedText?.copyAndShowToast(true) }
-
-    func discardDictionaryWebViews() {
-        for row in session.results.rows { row.discardDocument() }
-    }
+    func copyFirstTranslatedText() { session.results.first?.result.translatedText?.copyAndShowToast(true) }
 
     func focusInputTextView() {
         guard let window = baseQueryWindow, table.input.window === window else { return }
@@ -122,11 +115,19 @@ final class QueryViewController: NSViewController {
         }
     }
 
+    /// Retain the query session for reopen, but release rendered text and result controls.
+    func discardResultViews() {
+        needsResultViews = true
+        table.reload([], model: model)
+    }
+
     // MARK: Private
 
     private let layout: QueryWindowLayout
     private var inputGrowth: ResultGrowth = .none
     private var subscriptions = Set<AnyCancellable>()
+
+    private var needsResultViews = false
 
     private var model: QueryModel { session.model }
 
@@ -202,6 +203,7 @@ final class QueryViewController: NSViewController {
     }
 
     private func reload() {
+        needsResultViews = false
         table.reload(session.results.rows, model: model)
         updateInput(.none)
     }

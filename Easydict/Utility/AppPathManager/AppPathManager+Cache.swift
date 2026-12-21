@@ -18,10 +18,6 @@ extension AppPathManager {
         cacheDirectory.appendingPathComponent("audio", isDirectory: true)
     }
 
-    var mdictMetadataCacheDirectory: URL {
-        cacheDirectory.appendingPathComponent("mdict-metadata", isDirectory: true)
-    }
-
     func cliModelCatalogURL(for providerID: String) -> URL {
         cacheDirectory.appendingPathComponent(providerID, isDirectory: true)
             .appendingPathComponent("models.json")
@@ -30,10 +26,5 @@ extension AppPathManager {
     /// The previous downloaded pronunciation audio location.
     var legacyAudioCacheDirectory: URL {
         cachesDirectory.appendingPathComponent("audio", isDirectory: true)
-    }
-
-    /// The previous MDict metadata cache location.
-    var legacyMDictMetadataCacheDirectory: URL {
-        appSupportDirectory.appendingPathComponent("mdict-metadata-cache", isDirectory: true)
     }
 }

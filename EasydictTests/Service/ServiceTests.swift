@@ -33,7 +33,7 @@ struct ServiceTests {
         let factory = QueryServiceFactory.shared
         let serviceTypes = factory.allServiceTypes.filter { serviceType in
             switch serviceType {
-            case .apple, .appleDictionary, .mDict, .ollama:
+            case .apple, .ollama:
                 return requiringLocalEnvironment
             default:
                 let apiKeyRequirement = factory.metadata(withTypeId: serviceType.rawValue)?.apiKeyRequirement
@@ -48,7 +48,7 @@ struct ServiceTests {
 
     private func validate(serviceType: ServiceType, factory: QueryServiceFactory) async throws {
         let service = try #require(factory.service(withTypeId: serviceType.rawValue))
-        let result = await validationResult(for: service)
+        let result = await service.validate()
         if let error = result.error {
             Issue.record("Service [\(serviceType.rawValue)] failed validation: \(error.localizedDescription)")
             return
@@ -56,8 +56,6 @@ struct ServiceTests {
         func hasText(_ text: String?) -> Bool { text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false }
 
         switch serviceType {
-        case .appleDictionary, .mDict:
-            #expect(hasText(result.htmlString), "Dictionary [\(serviceType.rawValue)] returned no entry")
         case .youdao:
             let meanings = result.dictionaryEntry?.parts?.flatMap(\.means) ?? []
             #expect(
@@ -66,18 +64,6 @@ struct ServiceTests {
             )
         default:
             #expect(hasText(result.translatedText), "Service [\(serviceType.rawValue)] returned no translation")
-        }
-    }
-
-    private func validationResult(for service: QueryService) async -> QueryResult {
-        guard service is AppleDictionary else { return await service.validate() }
-        let currentResult = service.resetServiceResult()
-        do {
-            return try await service.translate("good", from: .english, to: .english)
-        } catch {
-            let result = service.result ?? currentResult
-            if result.error == nil { result.error = QueryError.queryError(from: error) }
-            return result
         }
     }
 }

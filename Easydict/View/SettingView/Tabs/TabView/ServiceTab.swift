@@ -20,13 +20,6 @@ struct ServiceTab: View {
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
             VStack(spacing: 12) {
-                if visibleWindowTypes.count > 1 {
-                    WindowTypePicker(
-                        windowType: $viewModel.windowType,
-                        windowTypes: visibleWindowTypes
-                    )
-                }
-
                 VStack(alignment: .leading, spacing: 8) {
                     VStack(spacing: 0) {
                         WindowConfigurationRow(
@@ -70,24 +63,11 @@ struct ServiceTab: View {
         .padding(.leading, 40)
         .padding(.trailing, 20)
         .environmentObject(viewModel)
-        .onAppear {
-            viewModel.syncVisibleWindowTypes(visibleWindowTypes)
-        }
-        .onChange(of: visibleWindowTypes) { newValue in
-            viewModel.syncVisibleWindowTypes(newValue)
-        }
-        .onChange(of: viewModel.windowType) { _ in
-            viewModel.handleWindowTypeChange()
-        }
     }
 
     // MARK: Private
 
     @StateObject private var viewModel: ServiceTabViewModel = .init()
-
-    @Default(.hideMainWindow) private var hideMainWindow
-    @Default(.mouseSelectTranslateWindowType) private var mouseSelectTranslateWindowType
-    @Default(.shortcutSelectTranslateWindowType) private var shortcutSelectTranslateWindowType
 
     private let serviceHasUpdatedNotification = NotificationCenter.default
         .publisher(for: .serviceHasUpdated)
@@ -98,14 +78,6 @@ struct ServiceTab: View {
             if case .service = $0 { return true }
             return false
         }
-    }
-
-    private var visibleWindowTypes: [QueryWindowType] {
-        ServiceTabViewModel.visibleWindowTypes(
-            hideMainWindow: hideMainWindow,
-            mouseWindowType: mouseSelectTranslateWindowType,
-            shortcutWindowType: shortcutSelectTranslateWindowType
-        )
     }
 }
 
@@ -136,7 +108,7 @@ class ServiceTabViewModel: ObservableObject {
 
     @Published private(set) var selectedService: QueryService?
 
-    @Published var windowType: QueryWindowType
+    let windowType: QueryWindowType
 
     @Published private(set) var selectedItems: Set<ServiceTabSelection> = [
         .windowConfiguration,
@@ -145,40 +117,6 @@ class ServiceTabViewModel: ObservableObject {
     var canRemoveSelectedServices: Bool {
         let selectedCount = selectedServiceItems.count
         return selectedCount > 0 && selectedCount < serviceItems.count
-    }
-
-    /// Computes which window types should appear in the service settings sidebar.
-    /// Fixed window is always available; mini appears when selected for mouse or shortcut
-    /// translation; main appears only when the main window is enabled.
-    static func visibleWindowTypes(
-        hideMainWindow: Bool,
-        mouseWindowType: QueryWindowType,
-        shortcutWindowType: QueryWindowType
-    )
-        -> [QueryWindowType] {
-        var types: [QueryWindowType] = [.fixed]
-        if mouseWindowType == .mini || shortcutWindowType == .mini {
-            types.append(.mini)
-        }
-        if !hideMainWindow {
-            types.append(.main)
-        }
-        return types
-    }
-
-    /// Ensures `windowType` stays within `visibleTypes`, falling back to `.fixed` when hidden.
-    func syncVisibleWindowTypes(_ visibleTypes: [QueryWindowType]) {
-        guard !visibleTypes.contains(windowType) else { return }
-        let fallback = visibleTypes.first ?? .fixed
-        guard windowType != fallback else { return }
-        windowType = fallback
-        handleWindowTypeChange()
-    }
-
-    /// Refresh services when the window type changes.
-    func handleWindowTypeChange() {
-        setSelection([.windowConfiguration])
-        updateServices()
     }
 
     func updateServices() {
@@ -210,7 +148,6 @@ class ServiceTabViewModel: ObservableObject {
     }
 
     func addServices(_ items: [ServiceListItem]) async {
-        let targetWindow = windowType
         var addedTypeIds: [String] = []
         var addedItems: [ServiceListItem] = []
 
@@ -221,7 +158,7 @@ class ServiceTabViewModel: ObservableObject {
                 : item.id
             guard await LocalStorage.shared().addServiceType(
                 serviceTypeId,
-                windowType: targetWindow
+                windowType: windowType
             ) else {
                 continue
             }
@@ -230,12 +167,10 @@ class ServiceTabViewModel: ObservableObject {
         }
 
         guard let selectedTypeId = addedTypeIds.last else { return }
-        if windowType == targetWindow {
-            setSelection([.service(selectedTypeId)])
-        }
-        let enabledTypeIds = Set(LocalStorage.shared().enabledServiceTypeIDs(targetWindow))
+        setSelection([.service(selectedTypeId)])
+        let enabledTypeIds = Set(LocalStorage.shared().enabledServiceTypeIDs(windowType))
         if addedTypeIds.contains(where: { enabledTypeIds.contains($0) }) {
-            NotificationCenter.default.postServiceUpdateNotification(windowType: targetWindow)
+            NotificationCenter.default.postServiceUpdateNotification(windowType: windowType)
         }
         reloadLLMSubscribersIfNeeded(for: addedItems)
         updateServices()
@@ -516,25 +451,4 @@ private struct ServiceDetailView: View {
     // MARK: Private
 
     @EnvironmentObject private var viewModel: ServiceTabViewModel
-}
-
-// MARK: - WindowTypePicker
-
-private struct WindowTypePicker: View {
-    @Binding var windowType: QueryWindowType
-
-    let windowTypes: [QueryWindowType]
-
-    var body: some View {
-        Picker(selection: $windowType) {
-            ForEach(windowTypes, id: \.rawValue) { windowType in
-                Text(windowType.localizedStringResource)
-                    .tag(windowType)
-            }
-        } label: {
-            EmptyView()
-        }
-        .labelsHidden()
-        .pickerStyle(.segmented)
-    }
 }

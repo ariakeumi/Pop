@@ -18,7 +18,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         logInfo("程序启动")
         ShortcutManager.shared.setupShortcut()
-        QueryWindowManager.shared.showMainWindowIfNeeded()
+        NSApp.setActivationPolicy(.accessory)
+        _ = QueryWindowManager.shared
         NSAppleEventManager.shared().setEventHandler(
             self,
             andSelector: #selector(handleURL(_:withReplyEvent:)),
@@ -45,7 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        QueryWindowManager.shared.showMainWindowIfNeeded()
+        if !flag { QueryWindowManager.shared.inputTranslate() }
         return true
     }
 
@@ -58,7 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let rawURL = event.paramDescriptor(forKeyword: AEKeyword(keyDirectObject))?.stringValue,
               let query = QueryURL.text(from: rawURL) else { return }
         QueryWindowManager.shared.showFloating(
-            MyConfiguration.shared.shortcutSelectTranslateWindowType, queryText: query, autoQuery: true,
+            queryText: query, autoQuery: true,
             actionType: .invokeQuery
         )
     }

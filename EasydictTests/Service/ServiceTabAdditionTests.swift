@@ -17,6 +17,25 @@ import Testing
 struct ServiceTabAdditionTests {
     // MARK: Internal
 
+    @Test("A legacy service list retains Apple Translate and ignores removed dictionaries")
+    func legacyTranslationServices() {
+        let snapshot = StorageSnapshot.captureAndReset()
+        defer { snapshot.restore() }
+
+        let storage = LocalStorage.shared()
+        let customID = "CustomOpenAI#legacy"
+        UserDefaults.standard.set([customID], forKey: "kAllServiceTypesKey-1")
+        let legacy = ["AppleDictionary", "Google", "MDict#legacy", "Apple"]
+        storage.setAllServiceTypes(legacy, windowType: .fixed)
+        #expect(storage.allServiceTypes(.fixed) == ["Google", "Apple"])
+        #expect(storage.availableServiceTypeIDs(windowType: .fixed).contains(customID))
+        #expect(!storage.enabledServiceTypeIDs(.fixed).contains(customID))
+        #expect(storage.allServices(.fixed).map { $0.serviceType() } == [.google, .apple])
+        #expect(QueryServiceFactory.shared.service(withTypeId: "Apple") is AppleService)
+        #expect(QueryServiceFactory.shared.metadata(withTypeId: "MDict") == nil)
+        #expect(QueryServiceFactory.shared.metadata(withTypeId: "AppleDictionary") == nil)
+    }
+
     @Test("Adding non-CLI services enables them by default")
     func addingNonCLIServicesEnablesByDefault() async {
         let snapshot = StorageSnapshot.captureAndReset()

@@ -7,7 +7,7 @@
 
 import AppKit
 
-/// Size constraints and persisted frames for the main, fixed, and mini query windows.
+/// Size constraints and persisted frames for the translation panel.
 @MainActor
 final class QueryWindowMetrics {
     // MARK: Lifecycle
@@ -15,13 +15,13 @@ final class QueryWindowMetrics {
     private init() {
         guard let screen else { return }
         let config = MyConfiguration.shared
-        for type in [QueryWindowType.main, .fixed, .mini] where config.windowFrameWithType(type) == .zero {
+        if config.windowFrameWithType(.fixed) == .zero {
             let scale = 1727 / max(1, screen.frame.width)
             let frame = NSRect(
                 x: screen.visibleFrame.width / 2, y: screen.visibleFrame.height / 2,
-                width: (type == .main ? 500 : 420) * scale, height: minimum.height
+                width: 420 * scale, height: minimum.height
             )
-            config.setWindowFrame(frame, windowType: type)
+            config.setWindowFrame(frame, windowType: .fixed)
         }
     }
 
@@ -45,16 +45,12 @@ final class QueryWindowMetrics {
 
     func inputViewMinHeight(_ type: QueryWindowType) -> CGFloat {
         guard MyConfiguration.shared.showInputTextField(key: .inputFieldCellVisible, windowType: type) else { return 0 }
-        switch type {
-        case .main: return 75
-        case .fixed: return 65
-        default: return 54
-        }
+        return 65
     }
 
     func inputViewMaxHeight(_ type: QueryWindowType) -> CGFloat {
         guard MyConfiguration.shared.showInputTextField(key: .inputFieldCellVisible, windowType: type) else { return 0 }
-        if type == .main || type == .fixed, let main = NSScreen.main { return main.frame.height * 0.3 }
+        if type == .fixed, let main = NSScreen.main { return main.frame.height * 0.3 }
         return 75
     }
 
@@ -67,14 +63,9 @@ final class QueryWindowMetrics {
         let type = window.windowType
         let frame = window.frame
         config.setWindowFrame(frame, windowType: type)
-        guard (type == .fixed && config.fixedWindowPosition == .former)
-            || (type == .mini && config.miniWindowPosition == .former) else { return }
+        guard config.fixedWindowPosition == .former else { return }
         QueryWindowManager.shared.placement.lastPoint = NSPoint(x: frame.midX, y: frame.midY)
         guard let visible = screen?.visibleFrame else { return }
-        if type == .fixed {
-            config.formerFixedScreenVisibleFrame = visible
-        } else {
-            config.formerMiniScreenVisibleFrame = visible
-        }
+        config.formerFixedScreenVisibleFrame = visible
     }
 }

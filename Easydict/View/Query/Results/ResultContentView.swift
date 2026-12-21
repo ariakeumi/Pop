@@ -32,29 +32,7 @@ final class ResultContentView: NSView, NSTextViewDelegate {
     override var isFlipped: Bool { true }
 
     func display(_ presentation: ResultPresentation, for row: ResultRowState, width: CGFloat) -> CGFloat {
-        switch presentation.body {
-        case .dictionary:
-            for view in [headword, warning, translation, hint, prompt] { view.isHidden = true }
-            entry?.removeFromSuperview()
-            entry = nil
-            let view = row.dictionaryView(width: width)
-            if page !== view {
-                detachPage()
-                if let view { addSubview(view) }
-                page = view
-            }
-            let height = row.documentHeight
-            view?.frame = NSRect(x: 2, y: 0, width: max(1, width - 4), height: height)
-            return height
-        case let .text(content):
-            detachPage()
-            return display(content, for: row, width: width)
-        }
-    }
-
-    func detachPage() {
-        if page?.superview === self { page?.removeFromSuperview() }
-        page = nil
+        display(presentation.body, for: row, width: width)
     }
 
     func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {
@@ -71,7 +49,6 @@ final class ResultContentView: NSView, NSTextViewDelegate {
     private let hint = NSTextField(frame: .zero)
     private let prompt = WordButton(frame: .zero)
     private var entry: WordEntryView?
-    private weak var page: NSView?
 
     private func display(
         _ content: ResultPresentation.TextContent,

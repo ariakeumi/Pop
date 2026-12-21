@@ -25,17 +25,21 @@ struct QueryPlanTests {
         }
     }
 
-    @Test("A dictionary opened before the final OCR source runs once without replacing the automatic result")
+    @Test("A manual service opened before the final OCR source runs once without replacing the automatic result")
     func manualExpansion() throws {
         let key = "IntelligentQueryMode-window\(QueryWindowType.none.rawValue)"
         let defaults = UserDefaults.standard
         let saved = defaults.object(forKey: key)
         defaults.set(true, forKey: key)
         defer { defaults.set(saved, forKey: key) }
+        let types = Defaults.Keys.intelligentQueryTextType(for: .youdao)
+        let savedTypes = Defaults[types]
+        Defaults[types] = [.dictionary]
+        defer { Defaults[types] = savedTypes }
         let model = QueryModel()
         model.inputText = "Das ist ein vollständiger Satz."
         model.userSourceLanguage = .german
-        let services: [QueryService] = [AppleDictionary(), AppleService()]
+        let services: [QueryService] = [YoudaoService(), AppleService()]
         let rows = services.map { service in
             service.windowType = .none
             service.queryModel = model

@@ -7,29 +7,27 @@
 
 import AppKit
 
-/// Main windows activate Easydict. The two floating panels can receive keyboard input without
+/// The panel receives keyboard input without
 /// taking the source application's place in the macOS window cycle.
 final class QueryWindow: NSPanel, NSWindowDelegate {
     // MARK: Lifecycle
 
-    init(type: QueryWindowType) {
+    init() {
+        let type = QueryWindowType.fixed
         self.windowType = type
         let frame = QueryWindowMetrics.shared.frame(for: type)
         self.controller = QueryViewController(windowType: type)
         self.titleBar = QueryTitleBar(frame: NSRect(x: 0, y: 0, width: frame.width, height: 30))
-        var style: NSWindow.StyleMask = [.titled, .resizable, .miniaturizable, .closable]
-        if type != .main { style.insert(.nonactivatingPanel) }
+        let style: NSWindow.StyleMask = [.titled, .resizable, .nonactivatingPanel]
         super.init(contentRect: frame, styleMask: style, backing: .buffered, defer: true)
         controller.baseQueryWindow = self
         contentViewController = controller
         isReleasedWhenClosed = false
-        isFloatingPanel = type != .main
+        isFloatingPanel = true
         hidesOnDeactivate = false
-        if type != .main {
-            collectionBehavior.formUnion([.transient, .ignoresCycle])
-            for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
-                standardWindowButton(button)?.isHidden = true
-            }
+        collectionBehavior.formUnion([.transient, .ignoresCycle])
+        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            standardWindowButton(button)?.isHidden = true
         }
         isMovableByWindowBackground = true
         level = .normal
@@ -39,7 +37,6 @@ final class QueryWindow: NSPanel, NSWindowDelegate {
         backgroundColor = NSColor(name: nil) { appearance in
             QueryColors.palette(for: appearance).window
         }
-        titleBar.pinButton.isHidden = type == .main
         titleBar.menuActionBlock = { [weak controller] action in controller?.receiveTitlebarAction(action) }
         installTitleBar()
     }
@@ -47,7 +44,7 @@ final class QueryWindow: NSPanel, NSWindowDelegate {
     // MARK: Internal
 
     override var canBecomeKey: Bool { true }
-    override var canBecomeMain: Bool { windowType == .main }
+    override var canBecomeMain: Bool { false }
 
     let windowType: QueryWindowType
     let controller: QueryViewController
@@ -63,11 +60,6 @@ final class QueryWindow: NSPanel, NSWindowDelegate {
     }
 
     override func animationResizeTime(_ newFrame: NSRect) -> TimeInterval { 0.2 }
-
-    func windowDidBecomeKey(_ notification: Notification) {
-        discardTask?.cancel()
-        QueryWindowManager.shared.becameKey(self)
-    }
 
     func windowDidResignKey(_ notification: Notification) {
         QueryWindowManager.shared.dismissIfUnpinned(self)
@@ -87,18 +79,7 @@ final class QueryWindow: NSPanel, NSWindowDelegate {
         QueryWindowMetrics.shared.save(self)
     }
 
-    func scheduleDocumentDiscard() {
-        discardTask?.cancel()
-        discardTask = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(60)) } catch { return }
-            guard let self, !isVisible, !isPinned, !MyConfiguration.shared.keepPrevResultWhenEmpty else { return }
-            controller.discardDictionaryWebViews()
-        }
-    }
-
     // MARK: Private
-
-    private var discardTask: Task<(), Never>?
 
     private func installTitleBar() {
         // AppKit has changed the title container's index. It is the last sibling of the content view.

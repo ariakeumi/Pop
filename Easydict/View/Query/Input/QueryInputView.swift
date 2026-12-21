@@ -70,9 +70,7 @@ final class QueryInputView: NSView, NSTextViewDelegate {
     var selectedLanguageBlock: ((Language) -> ())?
     var updateInputTextBlock: ((String, CGFloat) -> ())?
 
-    var windowType: QueryWindowType = .fixed {
-        didSet { textView.customParagraphSpacing = windowType == .mini ? CGFloat(Float.leastNormalMagnitude) : 0 }
-    }
+    var windowType: QueryWindowType = .fixed
 
     var queryModel: QueryModel? {
         didSet {

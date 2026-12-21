@@ -30,10 +30,6 @@ struct MenuItemView: View {
             selectWordItem.keyboardShortcut(.selectTranslate)
             pasteboardTranslateItem.keyboardShortcut(.pasteboardTranslate)
 
-            if mouseSelectTranslateWindowType != shortcutSelectTranslateWindowType {
-                miniWindowItem.keyboardShortcut(.showMiniWindow)
-            }
-
             Divider()
 
             screenshotItem.keyboardShortcut(.snipTranslate)
@@ -83,8 +79,6 @@ struct MenuItemView: View {
     @Environment(\.openURL) private var openURL
 
     @Default(.showOCRMenuItems) private var showOCRMenuItems
-    @Default(.mouseSelectTranslateWindowType) private var mouseSelectTranslateWindowType
-    @Default(.shortcutSelectTranslateWindowType) private var shortcutSelectTranslateWindowType
     @Default(.includeBetaUpdates) private var includeBetaUpdates
 
     private var versionString: String {
@@ -114,10 +108,6 @@ struct MenuItemView: View {
 
     @ViewBuilder private var translateAndReplaceItem: some View {
         menuItem(for: .translateAndReplace)
-    }
-
-    @ViewBuilder private var miniWindowItem: some View {
-        menuItem(for: .showMiniWindow)
     }
 
     @ViewBuilder private var silentScreenshotOCRItem: some View {

@@ -83,7 +83,7 @@ class QueryRecordManager {
         let text = model.queryText
         guard MyConfiguration.shared.enableQueryRecords, !text.isEmpty else { return }
         let current = result?.queryText == text ? result : nil
-        let translation = current?.textForQueryAction
+        let translation = current?.translatedText
         let displayed = translation?.isEmpty == false ? current : nil
         addRecord(
             queryText: text,

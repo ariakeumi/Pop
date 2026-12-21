@@ -22,7 +22,7 @@
 
 Easydict 是一款 macOS 词典和翻译应用。输入文字、选中一段文本或截取屏幕区域，即可查词或翻译。
 
-你可以同时查看多个服务的结果，对比 Apple 词典的释义、DeepL 的译文和 AI 的解释。[查看全部服务](./docs/user-docs/zh/SERVICES.md)
+你可以同时查看多个服务的结果，对比 Apple 翻译的译文、DeepL 的译文和 AI 的解释。[查看全部服务](./docs/user-docs/zh/SERVICES.md)
 
 > [!NOTE]
 > **🙋 招募项目维护者**
@@ -48,7 +48,7 @@ Easydict 是一款 macOS 词典和翻译应用。输入文字、选中一段文�
 - 🖱️ 选中文字后，悬停在查询图标上或按快捷键即可翻译
 - 📸 截图翻译，或用静默 OCR 将文字直接复制到剪贴板
 - 🔊 支持多种语音朗读服务
-- 🌐 支持 20 多种服务，包括系统词典、在线翻译和本地 AI 模型
+- 🌐 支持 20 多种服务，包括系统翻译、在线翻译和本地 AI 模型
 
 **如果觉得这个应用还不错，给个 [Star](https://github.com/tisfeng/Easydict) ⭐️ 支持一下吧 (^-^)**
 
@@ -84,8 +84,6 @@ brew install --cask easydict
 
 - 📖 [完整使用指南](./docs/user-docs/zh/GUIDE.md) - 详细功能说明和配置方法
 - 🌐 [服务总览](./docs/user-docs/zh/SERVICES.md) - 完整服务清单和配置条件
-- 🍎 [如何使用 macOS 系统词典](./docs/user-docs/zh/How-to-use-macOS-system-dictionary-in-Easydict.md)
-- 📚 [如何使用 MDict](./docs/user-docs/zh/How-to-use-MDict-in-Easydict.md)
 - 🍎 [如何使用 macOS 系统翻译](./docs/user-docs/zh/How-to-use-macOS-system-translation-in-Easydict.md)
 
 ## 问题反馈与参与贡献

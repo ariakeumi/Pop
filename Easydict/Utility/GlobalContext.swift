@@ -47,10 +47,6 @@ class GlobalContext {
     let updaterController: SPUStandardUpdaterController
 
     /// Rebuilds configuration observers for stream services used by any window.
-    ///
-    /// Service membership is window-scoped, but stream configuration is shared
-    /// by service identifier. Observe the window union once per exact identifier
-    /// so Fixed- or Mini-only services stay synchronized without duplicate events.
     func reloadLLMServicesSubscribers() {
         logInfo("reloadLLMServicesSubscribers")
 
@@ -58,20 +54,14 @@ class GlobalContext {
             service.cancelSubscribers()
         }
         let storage = LocalStorage.shared()
-        let serviceEntries = [QueryWindowType.main, .fixed, .mini]
-            .flatMap { windowType in
-                storage.allServiceTypes(windowType).map {
-                    (typeId: $0, windowType: windowType)
-                }
-            }
         var seenTypeIds = Set<String>()
-        services = serviceEntries.compactMap { entry in
-            guard seenTypeIds.insert(entry.typeId).inserted,
-                  QueryServiceFactory.shared.isStreamService(typeIdIfHave: entry.typeId)
+        services = storage.allServiceTypes(.fixed).compactMap { typeId in
+            guard seenTypeIds.insert(typeId).inserted,
+                  QueryServiceFactory.shared.isStreamService(typeIdIfHave: typeId)
             else {
                 return nil
             }
-            return storage.service(entry.typeId, windowType: entry.windowType) as? StreamService
+            return storage.service(typeId, windowType: .fixed) as? StreamService
         }
         for service in services {
             service.setupSubscribers()

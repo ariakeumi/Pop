@@ -20,8 +20,6 @@ macOS 版本、网络环境、账号权限和上游接口状态。
 
 | 服务 | 使用条件 | 说明 |
 | --- | --- | --- |
-| Apple Dictionary | 无需密钥 | 查询 macOS“词典”App 中已启用的词典。 |
-| MDict | 无需密钥 | 直接查询用户导入的 MDX/MDD 词典。 |
 | 有道词典 | 无需密钥 | 在线词典查询，也是默认 TTS 服务。 |
 
 ## AI 翻译
@@ -39,7 +37,7 @@ macOS 版本、网络环境、账号权限和上游接口状态。
 
 1. 接口地址填 `http://localhost:11434/v1/chat/completions`，模型填本机已安装的完整名称，例如 `llama3.2:latest`。本机默认 Ollama 无需鉴权，密钥栏填占位值 `ollama`，无需填写真实密钥。
 2. 启用自定义提示词，用户提示词留空，Easydict 会直接发送查询原文。以英文润色为例，系统提示词可填 `Rewrite the text in its original language for clarity and fluency. Preserve its meaning. Return only the revised text.`
-3. 在需要的窗口启用润色服务。只想润色时，可在该窗口停用其他服务。
+3. 启用润色服务。只想润色时，可停用其他服务。
 
 ## CLI
 
@@ -78,7 +76,7 @@ GitHub Copilot 和 Antigravity 的翻译会话与日常对话隔离，不写入�
 ## 配置建议
 
 1. 先保留少量常用服务，避免一次查询产生过多网络请求。
-2. 需要隐私或离线能力时，优先考虑 Apple Dictionary、MDict、Apple 离线翻译或本机运行的 Ollama，并停用同时查询的在线服务。
+2. 需要隐私或离线能力时，优先考虑 Apple 离线翻译或本机运行的 Ollama，并停用同时查询的在线服务。
 3. 使用 AI 服务时检查目标语言、模型和提示词设置；不同服务的语言覆盖并不完全一致。
 4. 查询失败时先确认服务已启用，再检查凭据、CLI 登录状态、本地服务地址和网络连接。
 5. API 价格、免费额度、模型名称和地区限制请以上游服务的当前说明为准。
@@ -86,6 +84,4 @@ GitHub Copilot 和 Antigravity 的翻译会话与日常对话隔离，不写入�
 ## 相关文档
 
 - [完整使用指南](./GUIDE.md)
-- [在 Easydict 中使用 Apple Dictionary](./How-to-use-macOS-system-dictionary-in-Easydict.md)
-- [在 Easydict 中使用 MDict](./How-to-use-MDict-in-Easydict.md)
 - [在 Easydict 中使用 Apple 翻译](./How-to-use-macOS-system-translation-in-Easydict.md)

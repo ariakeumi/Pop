@@ -54,10 +54,6 @@ public class QueryResult {
     /// A dictionary response from a text-generating service, without structured dictionary data.
     var isDictionaryDefinition = false
 
-    var htmlString: String?
-    var htmlStrings: [String]?
-    var innerTexts: [String]?
-
     /// Optional message set during validation to provide extra context (e.g. streaming auto-disabled).
     var validationMessage: String?
 
@@ -80,34 +76,16 @@ public class QueryResult {
     }
 
     var hasShowingResult: Bool {
-        hasTranslatedResult || error != nil || (htmlString?.isEmpty == false)
+        hasTranslatedResult || error != nil
     }
 
     var hasTranslatedResult: Bool {
-        dictionaryEntry != nil || translatedText != nil || (htmlString?.isEmpty == false)
+        dictionaryEntry != nil || translatedText != nil
     }
 
     var isWarningErrorType: Bool {
         guard let error, !isCombinedOCRFailure else { return false }
         return error.type == .unsupportedLanguage || error.type == .noResult
-    }
-
-    /// Prefer selectable dictionary text once it is ready, falling back to the translated text.
-    var textForQueryAction: String? {
-        if let copiedText, !copiedText.isEmpty { return copiedText }
-        return translatedText
-    }
-
-    var copiedText: String? {
-        get {
-            guard htmlString?.isEmpty == false else {
-                return translatedText
-            }
-            return storedCopiedText
-        }
-        set {
-            storedCopiedText = newValue
-        }
     }
 
     var queryFromLanguage: Language {
@@ -141,10 +119,6 @@ public class QueryResult {
         isCombinedOCRInProgress = false
         isCombinedOCRFailure = false
         combinedOCRRetryRequiresImage = false
-        htmlString = nil
-        htmlStrings = nil
-        innerTexts = nil
-        copiedText = nil
     }
 
     /// Converts translated results to Traditional Chinese.
@@ -156,5 +130,4 @@ public class QueryResult {
 
     private let translatedResultsLock = NSLock()
     private var translatedResultsStorage: [String]?
-    private var storedCopiedText: String?
 }

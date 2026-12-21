@@ -152,9 +152,7 @@ final class GitHubCopilotService: CLIService {
             try await GitHubCopilotCatalogClient.fetchModelCatalog()
         },
         isEnabled: {
-            [QueryWindowType.main, .mini, .fixed].contains {
-                LocalStorage.shared().enabledServiceTypeIDs($0).contains(ServiceType.gitHubCopilot.rawValue)
-            }
+            LocalStorage.shared().enabledServiceTypeIDs(.fixed).contains(ServiceType.gitHubCopilot.rawValue)
         }
     )
 

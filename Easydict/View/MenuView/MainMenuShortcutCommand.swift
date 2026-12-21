@@ -38,7 +38,6 @@ extension EasydictMainMenu {
             MainMenuShortcutCommandDataItem(action: .decreaseFontSize),
             MainMenuShortcutCommandDataItem(action: .google),
             MainMenuShortcutCommandDataItem(action: .eudic),
-            MainMenuShortcutCommandDataItem(action: .appleDic),
         ]
     }
 }

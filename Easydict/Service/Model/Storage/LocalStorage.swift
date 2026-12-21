@@ -82,7 +82,11 @@ final class LocalStorage {
             return defaultServiceTypeIDs
         }
 
-        return storedTypes
+        // Preserve old preferences on disk, but never instantiate retired providers.
+        return storedTypes.filter { id in
+            let name = ServiceIdentifier(id).serviceType.rawValue
+            return name != "AppleDictionary" && name != "MDict"
+        }
     }
 
     /// Persists ordered service type identifiers for the given window.
@@ -96,9 +100,11 @@ final class LocalStorage {
 
     func availableServiceTypeIDs(windowType: QueryWindowType) -> [String] {
         let addedServiceTypeIds = allServiceTypes(windowType)
-        let savedServiceTypeIds = [QueryWindowType.fixed, .main, .mini]
-            .flatMap { allServiceTypes($0) }
-        let allServiceTypeIds = QueryServiceFactory.shared.allServiceTypeIDs + savedServiceTypeIds
+        // Keep named custom providers from the old main and mini lists available for opt-in.
+        let legacyInstances = [0, 1].flatMap { index in
+            userDefaults.stringArray(forKey: "\(Constants.allServiceTypesKey)-\(index)") ?? []
+        }.filter { !ServiceIdentifier($0).uuid.isEmpty }
+        let allServiceTypeIds = QueryServiceFactory.shared.allServiceTypeIDs + addedServiceTypeIds + legacyInstances
         var seenTypeIds = Set<String>()
         let uniqueTypeIds = allServiceTypeIds.filter {
             seenTypeIds.insert($0).inserted
@@ -356,30 +362,27 @@ final class LocalStorage {
 
     /// Ensures all known services have stored defaults for each window type.
     private func setup() {
-        let allWindowTypes: [QueryWindowType] = [.mini, .fixed, .main]
+        let windowType = QueryWindowType.fixed
+        let serviceTypeIds = allServiceTypes(windowType)
 
-        for windowType in allWindowTypes {
-            let serviceTypeIds = allServiceTypes(windowType)
+        for serviceTypeId in serviceTypeIds {
+            let identifier = ServiceIdentifier(serviceTypeId)
 
-            for serviceTypeId in serviceTypeIds {
-                let identifier = ServiceIdentifier(serviceTypeId)
-
-                if serviceInfo(
-                    withType: identifier.serviceType,
-                    serviceId: identifier.uuid,
+            if serviceInfo(
+                withType: identifier.serviceType,
+                serviceId: identifier.uuid,
+                windowType: windowType
+            ) == nil {
+                let serviceInfo = QueryServiceConfiguration(
+                    uuid: identifier.uuid,
+                    type: identifier.serviceType,
+                    enabled: true,
+                    enabledQuery: queryCount == 0,
                     windowType: windowType
-                ) == nil {
-                    let serviceInfo = QueryServiceConfiguration(
-                        uuid: identifier.uuid,
-                        type: identifier.serviceType,
-                        enabled: true,
-                        enabledQuery: queryCount == 0,
-                        windowType: windowType
-                    )
+                )
 
-                    serviceInfo.enabled = defaultServiceTypeIDs.contains(identifier.serviceType.rawValue)
-                    setServiceInfo(serviceInfo, windowType: windowType)
-                }
+                serviceInfo.enabled = defaultServiceTypeIDs.contains(identifier.serviceType.rawValue)
+                setServiceInfo(serviceInfo, windowType: windowType)
             }
         }
     }

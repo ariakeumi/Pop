@@ -18,7 +18,7 @@ struct ReverseTranslation {
         let automatic = selectedFrom == .auto && selectedTo == .auto
         guard selectedFrom != selectedTo || automatic else { return nil }
 
-        let output = result?.textForQueryAction
+        let output = result?.translatedText
         let ready = result?.queryText == model.queryText && result?.error == nil && result?.isLoading == false
             && (!streaming || result?.isStreamFinished == true) && output?.trim().isEmpty == false
         if automatic {

@@ -88,10 +88,7 @@ final class QueryTable: NSScrollView, NSTableViewDataSource, NSTableViewDelegate
 
     func remeasure() {
         table.sizeLastColumnToFit()
-        let hidden = window?.isVisible != true
         for case let .result(row) in entries {
-            row.invalidateDocumentSize()
-            if hidden, row.usesDictionary, row.document == nil { continue }
             if row.isExpanded || cards[ObjectIdentifier(row)] != nil {
                 _ = card(for: row)
             }
@@ -172,7 +169,7 @@ final class QueryTable: NSScrollView, NSTableViewDataSource, NSTableViewDelegate
     }
 
     private let windowType: QueryWindowType
-    private let table = QueryTableView(frame: .zero)
+    private let table = NSTableView(frame: .zero)
     private var entries: [Entry] = []
     private var cards: [ObjectIdentifier: ResultCardView] = [:]
     private var updating = false

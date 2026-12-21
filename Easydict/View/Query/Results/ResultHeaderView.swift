@@ -98,7 +98,7 @@ final class ResultHeaderView: NSView {
         guard let row else { return }
         let result = row.result
         let streaming = row.service.isStream()
-        let busy = result.isLoading || row.awaitingDictionary
+        let busy = result.isLoading
         let kind = result.error?.type
         let warning = kind == .unsupportedLanguage || kind == .unsupportedQueryType || (kind == .noResult && !streaming)
         loading.startLoading(busy)
@@ -107,7 +107,7 @@ final class ResultHeaderView: NSView {
         stop
             .isHidden =
             !(streaming && (result.isCombinedOCRInProgress || result.hasTranslatedResult && !result.isStreamFinished))
-        retry.isHidden = !stop.isHidden || (!row.dictionaryFailed && (result.error == nil || result.isWarningErrorType))
+        retry.isHidden = !stop.isHidden || result.error == nil || result.isWarningErrorType
         let expanded = row.showsContent
         arrow.toolTip = expanded ? NSLocalizedString("hide", comment: "") : NSLocalizedString(
             "show",

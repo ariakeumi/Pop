@@ -6,7 +6,7 @@
 
 ## 背景
 
-Easydict 的应用日志、OCR 调试图片、音频缓存、MDict 元数据以及各 CLI 服务调用日志
+Easydict 的应用日志、OCR 调试图片、音频缓存以及各 CLI 服务调用日志
 最初由各功能分别拼接路径。这种做法带来三个问题：
 
 - 路径规则分散，调用方容易选择不同的系统目录或重复创建目录。
@@ -38,7 +38,6 @@ Easydict 自主管理的持久文件统一位于：
 │   └── antigravity-cli/     # Antigravity CLI 调试日志（AGENT_CLI_DEBUG）
 └── cache/
     ├── audio/               # 可重新获取的发音音频
-    ├── mdict-metadata/      # 可重新生成的 MDict 元数据
     ├── codex/               # Codex CLI 模型与推理能力目录
     ├── claude-code/         # Claude Code 模型与推理能力目录
     ├── github-copilot/      # GitHub Copilot 模型与推理能力目录
@@ -75,7 +74,6 @@ Easydict 自主管理文件的新写入位置。系统临时目录只用于生�
 | --- | --- | --- |
 | 应用日志 | `~/Library/Caches/<bundle-id>/MMLogs` | `logs/app` |
 | 音频缓存 | `~/Library/Caches/<bundle-id>/audio` | `cache/audio` |
-| MDict 元数据 | `mdict-metadata-cache` | `cache/mdict-metadata` |
 
 迁移遵循以下规则：
 

@@ -67,23 +67,9 @@ extension String {
 
     /// Segment English text to words
     func segmentWords() -> String {
-        var queryText = self
-
-        // If text is a single English word, don't split it
-        if isSingleWord {
-            let isEnglishWord = AppleDictionary.shared.queryDictionary(
-                forText: queryText, language: .english
-            )
-            if !isEnglishWord {
-                if hasQuotesPair {
-                    queryText = queryText.tryToRemoveQuotes()
-                } else {
-                    queryText = queryText.splitCodeText()
-                }
-            }
-        }
-
-        return queryText
+        // TeX-family names use internal capitals that are not identifier boundaries.
+        guard isSingleWord, !hasSuffix("TeX") else { return self }
+        return hasQuotesPair ? tryToRemoveQuotes() : splitCodeText()
     }
 
     /// Remove the excerpt copyright notice from Books.app selection text.

@@ -16,9 +16,9 @@ final class ResultToolbarView: NSView {
         super.init(frame: frameRect)
         for button in buttons { addSubview(button) }
         audio.playAudioBlock = { [weak self] in self?.row?.playTranslation() }
-        copyButton.clickBlock = { [weak self] _ in self?.row?.result.copiedText?.copyAndShowToast(true) }
+        copyButton.clickBlock = { [weak self] _ in self?.row?.result.translatedText?.copyAndShowToast(true) }
         replace.clickBlock = { [weak self] _ in
-            guard let self, let row, let text = row.result.copiedText, !text.isEmpty else { return }
+            guard let self, let row, let text = row.result.translatedText, !text.isEmpty else { return }
             replace.replaceSelectedText(text)
             row.onReplace?()
         }
@@ -61,12 +61,8 @@ final class ResultToolbarView: NSView {
         audio.audioPlayer = row.player
         audio.isEnabled = presentation.canPlay
         copyButton.isEnabled = presentation.canCopy
-        let apple = row.service.serviceType() == .appleDictionary
-        link.toolTip = apple
-            ? NSLocalizedString("open_in_apple_dictionary", comment: "")
-            : NSLocalizedString("open_web_link", comment: "")
+        link.toolTip = NSLocalizedString("open_web_link", comment: "")
         link.link = row.service.wordLink(row.result.queryModel)
-        if row.usesDictionary, row.result.htmlString?.isEmpty != false { link.isEnabled = false }
         replace.isHidden = !row.showReplacement
         replace.isEnabled = presentation.canPlay
         anki.isHidden = !presentation.hasAnki

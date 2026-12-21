@@ -306,7 +306,7 @@ public final class DetectManager {
 
     private static var configuredServiceIDs: Set<String> {
         let storage = LocalStorage.shared()
-        return Set([QueryWindowType.fixed, .main, .mini].flatMap { storage.allServiceTypes($0) })
+        return Set(storage.allServiceTypes(.fixed))
     }
 
     // MARK: - Private Properties

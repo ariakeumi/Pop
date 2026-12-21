@@ -18,7 +18,6 @@ Requires macOS 13.0 or later (macOS 11/12 users can use [2.7.2](https://github.c
 | Selection translation | `Option + D` | Translate the currently selected text |
 | Screenshot translation | `Option + S` | Capture an area, recognize text, and translate |
 | Silent screenshot OCR | `Option + Shift + S` | Recognize text from an area and copy to clipboard |
-| Show mini window | `Option + F` | Open the mini query window |
 
 Customize global shortcuts (including clipboard translation and translate/polish-and-replace) in Settings → Translation → More Shortcuts and Settings → Screenshot → More Shortcuts.
 
@@ -41,9 +40,9 @@ By default, the lookup icon can appear for any language. To hide it for one or m
 
 ## Service settings
 
-Open Settings → Services to add, enable, reorder, and assign services separately for the main, floating, and mini windows. See [Services Overview](./SERVICES.md) for the full list.
+Open Settings → Services to add, enable, and reorder services. All translation actions share one window and service list. See [Services Overview](./SERVICES.md) for the full list.
 
-Setup guides: [Apple Dictionary](./How-to-use-macOS-system-dictionary-in-Easydict.md) · [MDict](./How-to-use-MDict-in-Easydict.md) · [Apple Translate](./How-to-use-macOS-system-translation-in-Easydict.md)
+Setup guides: [Apple Translate](./How-to-use-macOS-system-translation-in-Easydict.md)
 
 [Set up CLI services](./SERVICES.md#cli)
 
@@ -68,7 +67,7 @@ Active when an Easydict window is focused:
 | `Command + I` / `Command + S` / `Command + R` | Focus input / speak query / re-query |
 | `Command + T` / `Command + P` / `Command + Y` | Swap languages / pin window / hide window |
 | `Command + Keypad +/-` | Adjust result font size |
-| `Command + Return` / `Command + Shift + Return` / `Command + Shift + D` | Look up in Google / Eudic / Apple Dictionary |
+| `Command + Return` / `Command + Shift + Return` | Look up in Google / Eudic |
 
 ## Troubleshooting
 

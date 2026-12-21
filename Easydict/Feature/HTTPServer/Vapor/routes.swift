@@ -19,16 +19,11 @@ func routes(_ app: Application) throws {
     /// Translate text
     app.post("translate") { req async throws -> TranslationResponse in
         let request = try req.content.decode(TranslationRequest.self)
-        let appleDictionaryNames = request.appleDictionaryNames
 
         guard let service = QueryServiceFactory.shared.service(withTypeId: request.serviceType) else {
             throw QueryError(
                 type: .unsupportedServiceType, message: "\(request.serviceType)"
             )
-        }
-
-        if let appleDictionary = service as? AppleDictionary, let appleDictionaryNames {
-            appleDictionary.appleDictionaryNames = appleDictionaryNames
         }
 
         // Reject `/translate` only when the current transport is actually streaming.
@@ -49,10 +44,6 @@ func routes(_ app: Application) throws {
         )
 
         response.dictionaryEntry = result.dictionaryEntry
-
-        if service is AppleDictionary {
-            response.HTMLStrings = result.htmlStrings
-        }
 
         recordVocabularyEntry(service: service, result: result)
 
@@ -158,9 +149,7 @@ func routes(_ app: Application) throws {
     }
 }
 
-/// Appends a completed non-streaming query to the vocabulary notebook when it has
-/// content. HTML-only dictionary results (Apple Dictionary, MDict) carry neither a word
-/// result nor translated text, so a non-empty `htmlString` counts as content too.
+/// Records completed translations and structured word results.
 private func recordVocabularyEntry(service: QueryService, result: QueryResult) {
     guard result.error == nil else {
         return
@@ -169,8 +158,7 @@ private func recordVocabularyEntry(service: QueryService, result: QueryResult) {
     let shouldRecord = !service.isStream() || result.isStreamFinished
     let hasContent = !text.isEmpty
         && (result.dictionaryEntry != nil
-            || !(result.translatedText ?? "").isEmpty
-            || !(result.htmlString ?? "").isEmpty)
+            || !(result.translatedText ?? "").isEmpty)
     guard shouldRecord, hasContent else {
         return
     }

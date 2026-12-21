@@ -142,9 +142,7 @@ final class AntigravityCLIService: CLIService {
             try await AntigravityCLI.fetchModelCatalog()
         },
         isEnabled: {
-            [QueryWindowType.main, .mini, .fixed].contains {
-                LocalStorage.shared().enabledServiceTypeIDs($0).contains(ServiceType.antigravityCLI.rawValue)
-            }
+            LocalStorage.shared().enabledServiceTypeIDs(.fixed).contains(ServiceType.antigravityCLI.rawValue)
         }
     )
 

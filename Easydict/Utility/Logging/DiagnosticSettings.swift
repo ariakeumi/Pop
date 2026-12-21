@@ -65,7 +65,6 @@ struct DiagnosticSettings: Encodable {
         let fontSizeOptionIndex = Defaults[.fontSizeOptionIndex]
         let selectedMenuBarIcon = Defaults[.selectedMenuBarIcon].rawValue
         let hideMenuBarIcon = Defaults[.hideMenuBarIcon]
-        let hideMainWindow = Defaults[.hideMainWindow]
         let enableQueryRecords = Defaults[.enableQueryRecords]
         let allowCrashLog = Defaults[.allowCrashLog]
         let allowAnalytics = Defaults[.allowAnalytics]
@@ -80,24 +79,15 @@ struct DiagnosticSettings: Encodable {
         // MARK: Internal
 
         let fixedWindowPosition = Self.positions[Defaults[.fixedWindowPosition]]
-        let miniWindowPosition = Self.positions[Defaults[.miniWindowPosition]]
-        let mouseSelectTranslateWindowType = Self.types[Defaults[.mouseSelectTranslateWindowType]]
-        let shortcutSelectTranslateWindowType = Self.types[Defaults[.shortcutSelectTranslateWindowType]]
         let pinWindowWhenDisplayed = Defaults[.pinWindowWhenDisplayed]
         let maxWindowHeightPercentage = Defaults[.maxWindowHeightPercentage]
         let formerFixedScreenVisibleFrame = Defaults[.formerFixedScreenVisibleFrame]
-        let formerMiniScreenVisibleFrame = Defaults[.formerMiniScreenVisibleFrame]
-        let main = Defaults[.windowFrame(for: .main)]
         let fixed = Defaults[.windowFrame(for: .fixed)]
-        let mini = Defaults[.windowFrame(for: .mini)]
 
         // MARK: Private
 
         private static let positions: [WindowPosition: String] = [
             .right: "right", .mouse: "mouse", .former: "former", .center: "center",
-        ]
-        private static let types: [QueryWindowType: String] = [
-            .fixed: "fixed", .mini: "mini", .main: "main", .none: "none",
         ]
     }
 
@@ -121,7 +111,6 @@ struct DiagnosticSettings: Encodable {
         let autoSelectAllTextFieldText = Defaults[.autoSelectAllTextFieldText]
         let showGoogleQuickLink = Defaults[.showGoogleQuickLink]
         let showEudicQuickLink = Defaults[.showEudicQuickLink]
-        let showAppleDictionaryQuickLink = Defaults[.showAppleDictionaryQuickLink]
         let showQuickActionButton = Defaults[.showQuickActionButton]
         let minClassicalChineseTextDetectLength = Int(Defaults[.minClassicalChineseTextDetectLength])
     }
@@ -193,7 +182,6 @@ struct DiagnosticSettings: Encodable {
         let ankiModelFieldCount = Defaults[.ankiConnectModelFields].count
         let ankiMappingCount = Defaults[.ankiConnectFieldMappings].count
         let vocabularyDirectoryConfigured = !Defaults[.vocabularyNotebookDirectory].isEmpty
-        let mdictCount = Defaults[.mdictDictionaries].count
     }
 
     struct Providers: Encodable {
@@ -282,9 +270,7 @@ extension DiagnosticSettings {
                     return Entry(service: key, enabled: info?.enabled == true, enabledQuery: info?.enabledQuery == true)
                 }
             }
-            self.main = entries(.main)
             self.fixed = entries(.fixed)
-            self.mini = entries(.mini)
         }
 
         // MARK: Internal
@@ -341,9 +327,7 @@ extension DiagnosticSettings {
             var usage: String?
         }
 
-        var main: [Entry] = []
         var fixed: [Entry] = []
-        var mini: [Entry] = []
         var configuration: [String: Options] = [:]
     }
 }

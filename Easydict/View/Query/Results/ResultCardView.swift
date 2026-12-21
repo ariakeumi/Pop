@@ -47,7 +47,6 @@ final class ResultCardView: NSView {
     }
 
     func display(_ state: ResultRowState) {
-        if state !== row { content.detachPage() }
         row = state
         state.synchronize()
         header.display(state)
@@ -68,7 +67,6 @@ final class ResultCardView: NSView {
         content.isHidden = !show
         toolbar.isHidden = !show
         guard show else {
-            content.detachPage()
             row.height = Self.headerHeight
             return
         }
@@ -76,11 +74,9 @@ final class ResultCardView: NSView {
         let width = bounds.width
         let height = content.display(presentation, for: row, width: width)
         content.frame = NSRect(x: 0, y: Self.headerHeight, width: width, height: height)
-        toolbar.isHidden = row.awaitingDictionary
         toolbar.display(presentation, for: row)
         toolbar.frame = NSRect(x: 0, y: content.frame.maxY, width: width, height: ResultToolbarView.height)
-        // Keep the previous height while reloading a discarded document.
-        if !row.awaitingDictionary { row.height = toolbar.frame.maxY }
+        row.height = toolbar.frame.maxY
     }
 
     private func updateBackground() {
