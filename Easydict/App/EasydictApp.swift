@@ -71,7 +71,7 @@ struct EasydictApp: App {
                 .environment(\.locale, .init(identifier: I18nHelper.shared.localizeCode))
         } label: {
             Label {
-                Text("Easydict")
+                Text("menubar.app_name")
                     .openSettingsAccess() // trick way for open setting
                     .onReceive(
                         NotificationCenter.default.publisher(
@@ -90,7 +90,7 @@ struct EasydictApp: App {
                     .renderingMode(BuildConfig.isDebug ? .original : .template)
                     .scaledToFit()
             }
-            .help("Easydict 🍃")
+            .help("menubar.app_tooltip")
         }
         .menuBarExtraStyle(.menu)
         .commands {

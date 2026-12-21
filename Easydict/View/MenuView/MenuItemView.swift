@@ -82,7 +82,7 @@ struct MenuItemView: View {
     @Default(.includeBetaUpdates) private var includeBetaUpdates
 
     private var versionString: String {
-        let defaultLabel = "Easydict  \(currentVersion)"
+        let defaultLabel = "Pop  \(currentVersion)"
         if let latestVersion, GitHubReleaseFetcher.isNewer(latestVersion, than: currentVersion) {
             return defaultLabel + "  (✨\(latestVersion) )"
         } else {
@@ -220,7 +220,7 @@ struct MenuItemView: View {
             let exportedURL = exporter.exportDirectory(
                 directoryURL,
                 to: downloadDirectory,
-                appName: "Easydict",
+                appName: "Pop",
                 settings: settings
             )
             await MainActor.run {

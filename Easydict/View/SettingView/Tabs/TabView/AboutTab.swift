@@ -16,7 +16,7 @@ private enum AboutInfo {
     static let contributorsURL = AppConstants.repoURL.appending(path: "graphs/contributors")
 
     static var appName: String {
-        Bundle.main.infoDictionary?["CFBundleName"] as? String ?? "Easydict"
+        Bundle.main.infoDictionary?["CFBundleName"] as? String ?? "Pop"
     }
 
     static var version: String {

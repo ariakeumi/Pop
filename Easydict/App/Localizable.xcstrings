@@ -3283,82 +3283,94 @@
         }
       }
     },
-    "Easydict" : {
+    "menubar.app_name" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pop"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict"
+            "value" : "Pop"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict"
+            "value" : "Pop"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict"
+            "value" : "Pop"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict"
+            "value" : "Pop"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict"
+            "value" : "Pop"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict"
+            "value" : "Pop"
           }
         }
       }
     },
-    "Easydict 🍃" : {
+    "menubar.app_tooltip" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pop 🍃"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict 🍃"
+            "value" : "Pop 🍃"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict 🍃"
+            "value" : "Pop 🍃"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict 🍃"
+            "value" : "Pop 🍃"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict 🍃"
+            "value" : "Pop 🍃"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict 🍃"
+            "value" : "Pop 🍃"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict 🍃"
+            "value" : "Pop 🍃"
           }
         }
       }
@@ -5895,43 +5907,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "About Easydict"
+            "value" : "About Pop"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acerca de Easydict"
+            "value" : "Acerca de Pop"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict について"
+            "value" : "Pop について"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O aplikácii Easydict"
+            "value" : "O aplikácii Pop"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict کے بارے میں"
+            "value" : "Pop کے بارے میں"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关于 Easydict"
+            "value" : "关于 Pop"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關於 Easydict"
+            "value" : "關於 Pop"
           }
         }
       }
@@ -7097,43 +7109,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict uses Sentry and Firebase to collect crash logs (for bug fixes) and anonymous analytics data, but these data will not be associated with your identity, only for improving user experience, and will never be shared with other platforms.\n\nEasydict is open source software, if you are interested, you can check the code."
+            "value" : "Pop uses Sentry and Firebase to collect crash logs (for bug fixes) and anonymous analytics data, but these data will not be associated with your identity, only for improving user experience, and will never be shared with other platforms.\n\nPop is open source software, if you are interested, you can check the code."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict usa Sentry y Firebase para recopilar registros de errores (para corrección de errores) y datos analíticos anónimos, pero estos datos no se asociarán con tu identidad, solo para mejorar la experiencia del usuario, y nunca se compartirán con otras plataformas.\n\nEasydict es software de código abierto, si estás interesado, puedes verificar el código."
+            "value" : "Pop usa Sentry y Firebase para recopilar registros de errores (para corrección de errores) y datos analíticos anónimos, pero estos datos no se asociarán con tu identidad, solo para mejorar la experiencia del usuario, y nunca se compartirán con otras plataformas.\n\nPop es software de código abierto, si estás interesado, puedes verificar el código."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict は Sentry と Firebase を使用してクラッシュログ（バグ修正用）と匿名の分析データを収集しますが、これらのデータはあなたの個人情報と関連付けられることはなく、ユーザー体験の向上のみに使用され、他のプラットフォームと共有されることは一切ありません。\n\nEasydict はオープンソースソフトウェアです。ご興味があればコードをご確認いただけます。"
+            "value" : "Pop は Sentry と Firebase を使用してクラッシュログ（バグ修正用）と匿名の分析データを収集しますが、これらのデータはあなたの個人情報と関連付けられることはなく、ユーザー体験の向上のみに使用され、他のプラットフォームと共有されることは一切ありません。\n\nPop はオープンソースソフトウェアです。ご興味があればコードをご確認いただけます。"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict používa Sentry a Firebase na zbieranie záznamov o pádoch (pre opravy chýb) a anonymných analytických údajov. Tieto údaje však nie sú spájané s tvojou identitou, slúžia iba na vylepšenie aplikácie a nikdy nebudú zdieľané s tretími stranami.\n\nEasydict je open source softvér. V prípade záujmu si môžeš skontrolovať kód."
+            "value" : "Pop používa Sentry a Firebase na zbieranie záznamov o pádoch (pre opravy chýb) a anonymných analytických údajov. Tieto údaje však nie sú spájané s tvojou identitou, slúžia iba na vylepšenie aplikácie a nikdy nebudú zdieľané s tretími stranami.\n\nPop je open source softvér. V prípade záujmu si môžeš skontrolovať kód."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict کریش لاگز (خرابیوں کو درست کرنے کے لیے) اور استعمال کے گمنام اعداد و شمار جمع کرنے کے لیے Sentry اور Firebase استعمال کرتا ہے۔ یہ ڈیٹا آپ کی شناخت سے منسلک نہیں ہوتا، صرف صارف کے تجربے کو بہتر بنانے کے لیے استعمال ہوتا ہے، اور کبھی دوسرے پلیٹ فارمز کے ساتھ شیئر نہیں کیا جاتا۔\n\nEasydict اوپن سورس سافٹ ویئر ہے۔ دلچسپی ہو تو آپ اس کا کوڈ دیکھ سکتے ہیں۔"
+            "value" : "Pop کریش لاگز (خرابیوں کو درست کرنے کے لیے) اور استعمال کے گمنام اعداد و شمار جمع کرنے کے لیے Sentry اور Firebase استعمال کرتا ہے۔ یہ ڈیٹا آپ کی شناخت سے منسلک نہیں ہوتا، صرف صارف کے تجربے کو بہتر بنانے کے لیے استعمال ہوتا ہے، اور کبھی دوسرے پلیٹ فارمز کے ساتھ شیئر نہیں کیا جاتا۔\n\nPop اوپن سورس سافٹ ویئر ہے۔ دلچسپی ہو تو آپ اس کا کوڈ دیکھ سکتے ہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict 使用了 Sentry 和 Firebase，它们会收集用户的崩溃日志（用于修复 bug）和匿名统计数据，但这些数据都不会关联到您的身份，仅用于改进用户体验，绝不会分享给其他平台。\n\nEasydict 是开源软件，如果你感兴趣，可以查看代码。"
+            "value" : "Pop 使用了 Sentry 和 Firebase，它们会收集用户的崩溃日志（用于修复 bug）和匿名统计数据，但这些数据都不会关联到您的身份，仅用于改进用户体验，绝不会分享给其他平台。\n\nPop 是开源软件，如果你感兴趣，可以查看代码。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict 使用了 Sentry 和 Firebase 來收集當機記錄（用於修復錯誤）和匿名分析資料，但這些資料不會與您的身分有關聯，僅用於改善使用者體驗，絕不會與其他平台分享。\n\nEasydict 是開放原始碼軟體，如果您有興趣，可以查看程式碼。"
+            "value" : "Pop 使用了 Sentry 和 Firebase 來收集當機記錄（用於修復錯誤）和匿名分析資料，但這些資料不會與您的身分有關聯，僅用於改善使用者體驗，絕不會與其他平台分享。\n\nPop 是開放原始碼軟體，如果您有興趣，可以查看程式碼。"
           }
         }
       }
@@ -7514,43 +7526,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now Detected that there is not set input translation shortcut key or selection translation shortcut key!\n\nSet the shortcut key to make sure you can go Easydict and hide the menu bar icon."
+            "value" : "Now Detected that there is not set input translation shortcut key or selection translation shortcut key!\n\nSet the shortcut key to make sure you can go Pop and hide the menu bar icon."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Se detectó que no hay configurada tecla de atajo para traducción de entrada o traducción de selección!\n\nConfigura la tecla de atajo para asegurarte de poder acceder a Easydict y ocultar el icono de la barra de menú."
+            "value" : "¡Se detectó que no hay configurada tecla de atajo para traducción de entrada o traducción de selección!\n\nConfigura la tecla de atajo para asegurarte de poder acceder a Pop y ocultar el icono de la barra de menú."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入力翻訳ショートカットまたは選択翻訳ショートカットが設定されていません！\n\nメニューバーアイコンを非表示にしてもEasydictを開けるよう、ショートカットを設定してください。"
+            "value" : "入力翻訳ショートカットまたは選択翻訳ショートカットが設定されていません！\n\nメニューバーアイコンを非表示にしてもPopを開けるよう、ショートカットを設定してください。"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teraz bolo zistené, že nie je nastavená žiadna klávesová skratka pre preklad vstupu alebo preklad výberu!\n\nNastav klávesovú skratku, aby si mohol používať Easydict a skryť ikonu v lište."
+            "value" : "Teraz bolo zistené, že nie je nastavená žiadna klávesová skratka pre preklad vstupu alebo preklad výberu!\n\nNastav klávesovú skratku, aby si mohol používať Pop a skryť ikonu v lište."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "متن درج کر کے ترجمہ کرنے یا منتخب متن کا ترجمہ کرنے کا کوئی شارٹ کٹ مقرر نہیں ہے!\n\nمینو بار کا آئیکن چھپانے سے پہلے شارٹ کٹ مقرر کریں تاکہ آپ Easydict کھول سکیں۔"
+            "value" : "متن درج کر کے ترجمہ کرنے یا منتخب متن کا ترجمہ کرنے کا کوئی شارٹ کٹ مقرر نہیں ہے!\n\nمینو بار کا آئیکن چھپانے سے پہلے شارٹ کٹ مقرر کریں تاکہ آپ Pop کھول سکیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "检测到当前未设置输入翻译快捷键或划词翻译快捷键！\n\n请先设置快捷键确保可以触发 Easydict 再隐藏菜单栏图标。"
+            "value" : "检测到当前未设置输入翻译快捷键或划词翻译快捷键！\n\n请先设置快捷键确保可以触发 Pop 再隐藏菜单栏图标。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "現在偵測到未設定輸入翻譯快速鍵或選取翻譯快速鍵！\n\n請設定快速鍵以確保您可以前往 Easydict 並隱藏選單列圖示。"
+            "value" : "現在偵測到未設定輸入翻譯快速鍵或選取翻譯快速鍵！\n\n請設定快速鍵以確保您可以前往 Pop 並隱藏選單列圖示。"
           }
         }
       }
@@ -7700,43 +7712,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please go to System Settings - Privacy & Security - Screen Recording & System Audio page to enable permissions for Easydict."
+            "value" : "Please go to System Settings - Privacy & Security - Screen Recording & System Audio page to enable permissions for Pop."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Por favor, ve a Configuración del Sistema - Privacidad y Seguridad - Grabación de pantalla y audio del sistema para habilitar los permisos para Easydict."
+            "value" : "Por favor, ve a Configuración del Sistema - Privacidad y Seguridad - Grabación de pantalla y audio del sistema para habilitar los permisos para Pop."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "システム設定 - プライバシーとセキュリティ - 画面収録とシステムオーディオ のページで Easydict の権限を有効にしてください。"
+            "value" : "システム設定 - プライバシーとセキュリティ - 画面収録とシステムオーディオ のページで Pop の権限を有効にしてください。"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prejdi do Systémové nastavenia > Súkromie a bezpečnosť > Nahrávanie obrazovky a systémového audia o povoľ oprávnenia pre Easydict."
+            "value" : "Prejdi do Systémové nastavenia > Súkromie a bezpečnosť > Nahrávanie obrazovky a systémového audia o povoľ oprávnenia pre Pop."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "براہِ کرم سسٹم کی ترتیبات میں رازداری اور سیکیورٹی کے تحت اسکرین ریکارڈنگ اور سسٹم آڈیو کا صفحہ کھولیں اور Easydict کو اجازت دیں۔"
+            "value" : "براہِ کرم سسٹم کی ترتیبات میں رازداری اور سیکیورٹی کے تحت اسکرین ریکارڈنگ اور سسٹم آڈیو کا صفحہ کھولیں اور Pop کو اجازت دیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请前往 \"系统设置-隐私和安全-录屏与系统录音\" 页面，为 Easydict 启用权限。"
+            "value" : "请前往 \"系统设置-隐私和安全-录屏与系统录音\" 页面，为 Pop 启用权限。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請前往系統設定 - 隱私權與安全性 - 螢幕錄製與系統音訊頁面，為 Easydict 啟用權限。"
+            "value" : "請前往系統設定 - 隱私權與安全性 - 螢幕錄製與系統音訊頁面，為 Pop 啟用權限。"
           }
         }
       }
@@ -7885,43 +7897,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keyboard isolation is unavailable. Avoid typing; drag to capture or right-click to cancel. Check Easydict’s Accessibility permission in System Settings."
+            "value" : "Keyboard isolation is unavailable. Avoid typing; drag to capture or right-click to cancel. Check Pop’s Accessibility permission in System Settings."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El aislamiento del teclado no está disponible. Evita escribir; arrastra para capturar o haz clic derecho para cancelar. Comprueba el permiso de Accesibilidad de Easydict en Ajustes del Sistema."
+            "value" : "El aislamiento del teclado no está disponible. Evita escribir; arrastra para capturar o haz clic derecho para cancelar. Comprueba el permiso de Accesibilidad de Pop en Ajustes del Sistema."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "キーボード入力を遮断できません。文字を入力せず、ドラッグして撮影するか、右クリックでキャンセルしてください。システム設定で Easydict のアクセシビリティ権限を確認してください。"
+            "value" : "キーボード入力を遮断できません。文字を入力せず、ドラッグして撮影するか、右クリックでキャンセルしてください。システム設定で Pop のアクセシビリティ権限を確認してください。"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Izolácia klávesnice nie je dostupná. Nepíšte; potiahnutím vytvorte snímku alebo pravým kliknutím zrušte. Skontrolujte povolenie Prístupnosti pre Easydict v Systémových nastaveniach."
+            "value" : "Izolácia klávesnice nie je dostupná. Nepíšte; potiahnutím vytvorte snímku alebo pravým kliknutím zrušte. Skontrolujte povolenie Prístupnosti pre Pop v Systémových nastaveniach."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "کی بورڈ ان پٹ کو الگ نہیں کیا جا سکتا۔ ٹائپ نہ کریں؛ اسکرین شاٹ کے لیے ڈریگ کریں یا منسوخ کرنے کے لیے دایاں کلک کریں۔ سسٹم سیٹنگز میں Easydict کی Accessibility اجازت چیک کریں۔"
+            "value" : "کی بورڈ ان پٹ کو الگ نہیں کیا جا سکتا۔ ٹائپ نہ کریں؛ اسکرین شاٹ کے لیے ڈریگ کریں یا منسوخ کرنے کے لیے دایاں کلک کریں۔ سسٹم سیٹنگز میں Pop کی Accessibility اجازت چیک کریں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法隔离键盘输入。请勿打字；拖动鼠标截图，或右键取消。请在系统设置中检查 Easydict 的辅助功能权限。"
+            "value" : "无法隔离键盘输入。请勿打字；拖动鼠标截图，或右键取消。请在系统设置中检查 Pop 的辅助功能权限。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法隔離鍵盤輸入。請勿打字；拖動滑鼠截圖，或右鍵取消。請在系統設定中檢查 Easydict 的輔助使用權限。"
+            "value" : "無法隔離鍵盤輸入。請勿打字；拖動滑鼠截圖，或右鍵取消。請在系統設定中檢查 Pop 的輔助使用權限。"
           }
         }
       }
@@ -15046,43 +15058,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compose each Anki field with Easydict variables like {Word}"
+            "value" : "Compose each Anki field with Pop variables like {Word}"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compón cada campo de Anki con variables de Easydict como {Word}"
+            "value" : "Compón cada campo de Anki con variables de Pop como {Word}"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{Word} などの Easydict 変数で各 Anki フィールドを作成します"
+            "value" : "{Word} などの Pop 変数で各 Anki フィールドを作成します"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skladajte každé pole Anki z premenných Easydict, napríklad {Word}"
+            "value" : "Skladajte každé pole Anki z premenných Pop, napríklad {Word}"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ہر Anki خانہ {Word} جیسے Easydict ویری ایبلز سے بنائیں"
+            "value" : "ہر Anki خانہ {Word} جیسے Pop ویری ایبلز سے بنائیں"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用 {Word} 等 Easydict 变量组合每个 Anki 字段"
+            "value" : "使用 {Word} 等 Pop 变量组合每个 Anki 字段"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用 {Word} 等 Easydict 變數組合每個 Anki 欄位"
+            "value" : "使用 {Word} 等 Pop 變數組合每個 Anki 欄位"
           }
         }
       }
@@ -15092,43 +15104,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insert Easydict Variable"
+            "value" : "Insert Pop Variable"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insertar variable de Easydict"
+            "value" : "Insertar variable de Pop"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict 変数を挿入"
+            "value" : "Pop 変数を挿入"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vložiť premennú Easydict"
+            "value" : "Vložiť premennú Pop"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict ویری ایبل داخل کریں"
+            "value" : "Pop ویری ایبل داخل کریں"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "插入 Easydict 变量"
+            "value" : "插入 Pop 变量"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "插入 Easydict 變數"
+            "value" : "插入 Pop 變數"
           }
         }
       }
@@ -15414,43 +15426,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict Variables"
+            "value" : "Pop Variables"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Variables de Easydict"
+            "value" : "Variables de Pop"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict 変数"
+            "value" : "Pop 変数"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Premenné Easydict"
+            "value" : "Premenné Pop"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict ویری ایبلز"
+            "value" : "Pop ویری ایبلز"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict 变量"
+            "value" : "Pop 变量"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easydict 變數"
+            "value" : "Pop 變數"
           }
         }
       }
