@@ -33,8 +33,10 @@ extension String {
     }
 
     public func decryptAES() -> String {
-        let ciphertext = try? aes.decrypt(Array(base64: self))
-        let decryptedString = String(bytes: ciphertext ?? [], encoding: .utf8)!
-        return decryptedString
+        guard let data = Data(base64Encoded: self), !data.isEmpty,
+              let plaintext = try? aes.decrypt(Array(data)) else {
+            return ""
+        }
+        return String(bytes: plaintext, encoding: .utf8) ?? ""
     }
 }
