@@ -24,7 +24,7 @@ public enum ActionType: String, Sendable {
 
 // MARK: - QueryTextType
 
-/// The flags can be combined in service preferences and are sent as a number over HTTP.
+/// The flags can be combined in service preferences.
 public struct QueryTextType: OptionSet, Hashable, Sendable {
     // MARK: Lifecycle
 

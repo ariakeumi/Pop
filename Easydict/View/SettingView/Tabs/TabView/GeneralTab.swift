@@ -78,8 +78,8 @@ struct GeneralTab: View {
                     PrivacyTab()
                 }
 
-                SheetChevronRow("setting.general.integrations") {
-                    IntegrationsSettingsSheet()
+                SheetChevronRow("setting.advance.header.vocabulary_notebook", height: 240) {
+                    VocabularyNotebookSettingsSheet()
                 }
 
                 SheetChevronRow {
@@ -205,35 +205,13 @@ private struct MenuBarSettingsSheet: View {
     }
 }
 
-// MARK: - IntegrationsSettingsSheet
+// MARK: - VocabularyNotebookSettingsSheet
 
-private struct IntegrationsSettingsSheet: View {
+private struct VocabularyNotebookSettingsSheet: View {
     // MARK: Internal
 
     var body: some View {
         Form {
-            Section {
-                Toggle("setting.advance.enable_http_server", isOn: $enableHTTPServer)
-
-                LabeledContent {
-                    TextField(text: $httpPort, prompt: Text(verbatim: "8080")) {
-                        EmptyView()
-                    }
-                    .frame(width: 100)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .onChange(of: httpPort) { _, newValue in
-                        httpPort = newValue.filter { $0.isNumber }
-                    }
-                } label: {
-                    SettingRowLabel(
-                        titleKey: "setting.advance.http_port",
-                        subtitleKey: "setting.advance.http_port_desc"
-                    )
-                }
-            } header: {
-                Text("setting.advance.header.http_server")
-            }
-
             Section {
                 Toggle(isOn: $enableVocabularyNotebook) {
                     SettingRowLabel(
@@ -257,8 +235,6 @@ private struct IntegrationsSettingsSheet: View {
                     SettingRowLabel(titleKey: "setting.advance.vocabulary_notebook_directory")
                 }
                 .disabled(!enableVocabularyNotebook)
-            } header: {
-                Text("setting.advance.header.vocabulary_notebook")
             }
         }
         .formStyle(.grouped)
@@ -266,8 +242,6 @@ private struct IntegrationsSettingsSheet: View {
 
     // MARK: Private
 
-    @Default(.enableHTTPServer) private var enableHTTPServer
-    @Default(.httpPort) private var httpPort
     @Default(.enableVocabularyNotebook) private var enableVocabularyNotebook
     @Default(.vocabularyNotebookDirectory) private var vocabularyNotebookDirectory
 

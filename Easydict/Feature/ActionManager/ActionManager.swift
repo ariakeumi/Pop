@@ -57,7 +57,6 @@ class ActionManager {
         let enableSelectAll = Defaults[.autoSelectAllTextFieldText]
         let elementInfo = await systemUtility.focusedElementInfo(enableSelectAll: enableSelectAll)
 
-        // Prepare translation request
         var queryText = elementInfo.focusedText
         if queryText?.isEmpty ?? true {
             queryText = await systemUtility.getSelectedText()
@@ -68,80 +67,32 @@ class ActionManager {
             return
         }
 
-        // Prepare translation request
-        guard let request = await prepareTranslationRequest(queryText: queryText, type: type) else {
-            return
-        }
-
-        // Execute the streaming service
-        await performStreamingService(request: request, elementInfo: elementInfo)
-    }
-
-    // MARK: - Helper Methods
-
-    /// Prepare translation request from text field information
-    /// - Parameters:
-    ///   - elementInfo: Information about the current focused element
-    ///   - type: The type of processing (translate or polish)
-    /// - Returns: A configured TranslationRequest or nil if preparation fails
-    private func prepareTranslationRequest(
-        queryText: String,
-        type: ProcessingType
-    ) async
-        -> TranslationRequest? {
-        // Detect language and target
-        let queryModel = try? await DetectManager().detectText(queryText)
-        guard let detectedLanguage = queryModel?.detectedLanguage,
-              let targetLanguage = queryModel?.queryTargetLanguage
-        else {
+        guard let model = try? await DetectManager().detectText(queryText) else {
             logError("Failed to detect target language, skipping \(type) and replace")
-            return nil
+            return
         }
 
-        // Create base request
-        var request = TranslationRequest(
-            text: queryText,
-            sourceLanguage: detectedLanguage.code,
-            targetLanguage: targetLanguage.code,
-            serviceType: "",
-            queryType: .translation
-        )
-
-        // Set service type based on processing type
-        switch type {
-        case .translate:
-            request.serviceType = translateService.serviceType().rawValue
-        case .polish:
-            request.serviceType = polishService.serviceType().rawValue
+        let serviceType = switch type {
+        case .translate: translateService.serviceType()
+        case .polish: polishService.serviceType()
         }
-
-        return request
-    }
-
-    // MARK: - Streaming Service Methods
-
-    /// Perform translation or polishing using a streaming service
-    private func performStreamingService(
-        request: TranslationRequest,
-        elementInfo: FocusedElementInfo
-    ) async {
-        guard let service = QueryServiceFactory.shared.service(withTypeId: request.serviceType)
+        guard let service = QueryServiceFactory.shared.service(withTypeId: serviceType.rawValue) as? StreamService
         else {
-            logError("Service type \(request.serviceType) not found")
+            logError("Streaming service \(serviceType.rawValue) unavailable")
             return
         }
-
-        guard let streamService = service as? StreamService else {
-            logError("\(service.name()) does not support streaming")
-            return
-        }
-
-        logInfo("Using model: \(streamService.model)")
 
         do {
             try Task.checkCancellation()
-            let contentStream = try await streamService.contentStreamTranslate(request: request)
+            service.queryType = .translation
+            let from = model.detectedLanguage
+            let to = model.queryTargetLanguage
+            let (handled, result) = try await service.prehandleQueryText(queryText, from: from, to: to)
+            if handled, let error = result.error {
+                throw error
+            }
             try Task.checkCancellation()
+            let contentStream = service.contentStreamTranslate(queryText, from: from, to: to)
             await replaceTextWithStream(contentStream, elementInfo: elementInfo)
         } catch {
             if Task.isCancelled {

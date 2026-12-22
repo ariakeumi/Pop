@@ -142,8 +142,6 @@ extension Defaults.Keys {
         "replaceWithTranslationInCompatibilityMode",
         default: false
     )
-    static var enableHTTPServer = Key<Bool>("enableHTTPServer", default: false)
-    static var httpPort = Key<String>("httpPort", default: "8080")
 
     static var enableAnkiConnect = Key<Bool>("enableAnkiConnect", default: false)
     static var ankiConnectEndpoint = Key<String>(

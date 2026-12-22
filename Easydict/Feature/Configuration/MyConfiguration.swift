@@ -372,17 +372,6 @@ class MyConfiguration {
             MainActor.assumeIsolated { QueryWindowManager.shared.updateWindowsTitlebarButtonsToolTip() }
         }
         .store(in: &cancellables)
-
-        Defaults.publisher(.enableHTTPServer)
-            .removeDuplicates()
-            .receive(on: DispatchQueue.main)
-            .sink { change in
-                let isOn = change.newValue
-                Task {
-                    await VaporServer.shared.startServer(isOn: isOn)
-                }
-            }
-            .store(in: &cancellables)
     }
 }
 

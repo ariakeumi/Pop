@@ -170,10 +170,8 @@ struct DiagnosticSettings: Encodable {
     }
 
     struct Integrations: Encodable {
-        let enableHTTPServer = Defaults[.enableHTTPServer]
         let enableAnkiConnect = Defaults[.enableAnkiConnect]
         let enableVocabularyNotebook = Defaults[.enableVocabularyNotebook]
-        let httpPort = UInt16(Defaults[.httpPort])
         let ankiEndpointConfigured = !Defaults[.ankiConnectEndpoint].isEmpty
         let ankiDeckConfigured = !Defaults[.ankiConnectDeck].isEmpty
         let ankiFrontFieldConfigured = !Defaults[.ankiConnectFrontField].isEmpty

@@ -118,7 +118,10 @@ extension YoudaoService {
 
         // Need additional translation
         ocrSuccess(ocrResult, true)
-        let queryResult = try await translate(ocrResult.mergedText, from: from, to: to, enablePrehandle: true)
+        let text = ocrResult.mergedText
+        let source = from == .auto ? try await DetectManager().detectText(text).detectedLanguage : from
+        let (handled, prehandledResult) = try await prehandleQueryText(text, from: source, to: to)
+        let queryResult = handled ? prehandledResult : try await translate(text, from: source, to: to)
         return (ocrResult, queryResult)
     }
 }
