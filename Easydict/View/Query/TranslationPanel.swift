@@ -176,7 +176,7 @@ private struct QuerySurface: ViewModifier {
         let shape = RoundedRectangle(cornerRadius: 15, style: .continuous)
         content
             .frame(maxWidth: .infinity)
-            .background(scheme == .dark ? Color.black.opacity(0.24) : Color.white.opacity(0.52), in: shape)
+            .background(scheme == .dark ? Color.black.opacity(0.24) : Color.white, in: shape)
             .overlay(shape.strokeBorder(.primary.opacity(0.06), lineWidth: 0.5).allowsHitTesting(false))
     }
 
