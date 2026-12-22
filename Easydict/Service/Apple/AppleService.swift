@@ -35,10 +35,7 @@ public class AppleService: QueryService {
 
     /// Returns configuration items for the Apple translation service settings view.
     public override func configurationListItems() -> Any? {
-        if #available(macOS 15.0, *) {
-            return AppleTranslationConfigurationView()
-        }
-        return nil
+        AppleTranslationConfigurationView()
     }
 
     /// Detect language using Apple's language detection.
@@ -88,19 +85,14 @@ public class AppleService: QueryService {
         to targetLanguage: Language
     ) async throws
         -> QueryResult {
-        // Use macOS 15+ API to translate if available
-        if #available(macOS 15.0, *), MyConfiguration.shared.enableAppleOfflineTranslation {
-            let service = await getTranslationService()
-            if let service = service as? AppleTranslation {
-                let translatedText = try await service.translate(
-                    text: text,
-                    sourceLanguage: sourceLanguage,
-                    targetLanguage: targetLanguage
-                )
-
-                result.translatedResults = [translatedText]
-                return result
-            }
+        if MyConfiguration.shared.enableAppleOfflineTranslation {
+            let translatedText = try await translationService.translate(
+                text: text,
+                sourceLanguage: sourceLanguage,
+                targetLanguage: targetLanguage
+            )
+            result.translatedResults = [translatedText]
+            return result
         }
 
         // Fallback to AppleScript-based translation
@@ -134,7 +126,6 @@ public class AppleService: QueryService {
 
     var supportedLanguages = [Locale.Language]()
 
-    @available(macOS 15.0, *)
     func prepareSupportedLanguages() async {
         supportedLanguages = await LanguageAvailability().supportedLanguages
 
@@ -154,22 +145,11 @@ public class AppleService: QueryService {
     private let languageDetector = AppleLanguageDetector()
     private let speechService = AppleSpeechService()
 
-    private var translationService: Any? // Use Any to avoid compile-time type checking
-
-    @MainActor
-    private func getTranslationService() -> Any? {
-        if #available(macOS 15.0, *) {
-            if translationService == nil {
-                let window = NSApplication.shared.windows.first
-                let service = AppleTranslation(attachedWindow: window)
-                service.enableTranslateSameLanguage = true
-                translationService = service
-            }
-            return translationService
-        } else {
-            return nil
-        }
-    }
+    @MainActor private lazy var translationService: AppleTranslation = {
+        let service = AppleTranslation(attachedWindow: NSApplication.shared.windows.first)
+        service.enableTranslateSameLanguage = true
+        return service
+    }()
 
     /// Fallback translation using AppleScript
     private func translateWithAppleScript(
@@ -200,7 +180,6 @@ public class AppleService: QueryService {
 
 // MARK: - AppleTranslationConfigurationView
 
-@available(macOS 15.0, *)
 private struct AppleTranslationConfigurationView: View {
     // MARK: Internal
 
@@ -222,8 +201,6 @@ private struct AppleTranslationConfigurationView: View {
     @Default(.enableAppleOfflineTranslation) private var enableOfflineTranslation
 }
 
-// Only extend TranslationService when it's available
-@available(macOS 15.0, *)
 extension AppleTranslation {
     /// Map Easydict languages to the locale identifiers used by Apple Translation.
     public func translate(

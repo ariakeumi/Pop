@@ -12,7 +12,6 @@ import Translation
 
 // MARK: - AppleTranslation
 
-@available(macOS 15.0, *)
 public class AppleTranslation {
     // MARK: Lifecycle
 
@@ -146,7 +145,6 @@ public class AppleTranslation {
     }
 }
 
-@available(macOS 15.0, *)
 extension LanguageAvailability {
     public func status(for text: String, from source: Locale.Language?, to target: Locale.Language?)
         async throws

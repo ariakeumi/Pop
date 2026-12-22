@@ -232,41 +232,16 @@ public class AppleLanguageMapper {
         return customHints
     }
 
-    /// Get OCR recognition languages for a specific language.
-    func ocrRecognitionLanguageStrings(for language: Language, isModernOCR: Bool = false)
-        -> [String] {
-        let languages = sortedOCRRecognitionLanguages(for: language, isModernOCR: isModernOCR)
-        let dictionary = ocrLanguageDictionary(isModernOCR: isModernOCR)
-
-        // Convert to Apple OCR language codes
-        return languages.compactMap { dictionary[$0] }
-    }
-
-    func ocrRecognitionLocaleLanguages(for language: Language, isModernOCR: Bool = false) -> [Locale
-        .Language
-    ] {
-        let languages = sortedOCRRecognitionLanguages(for: language, isModernOCR: isModernOCR)
+    func ocrRecognitionLocaleLanguages(for language: Language) -> [Locale.Language] {
+        let languages = sortedOCRRecognitionLanguages(for: language)
 
         // Convert to Locale.Language
         return languages.compactMap { $0.localeLanguage }
     }
 
     /// Check if the language is supported by Apple OCR.
-    func isSupportedOCRLanguage(_ language: Language, isModernOCR: Bool = false) -> Bool {
-        let dictionary = ocrLanguageDictionary(isModernOCR: isModernOCR)
-        return dictionary.keys.contains(language)
-    }
-
-    /// Get Language enum for Apple OCR language.
-    /// - Parameter appleLanguage: The BCP-47 language code for Apple OCR.
-    /// - Parameter isModernOCR: Whether to check in modern OCR language mappings
-    /// - Returns: The corresponding Language enum, or nil if not found.
-    func languageEnum(appleOCRLanguage: String, isModernOCR: Bool = false) -> Language? {
-        let dictionary = ocrLanguageDictionary(isModernOCR: isModernOCR)
-        for (language, code) in dictionary where code == appleOCRLanguage {
-            return language
-        }
-        return nil
+    func isSupportedOCRLanguage(_ language: Language) -> Bool {
+        ocrLanguages.contains(language)
     }
 
     // MARK: Private
@@ -299,104 +274,22 @@ public class AppleLanguageMapper {
         .hindi: "hi_IN",
     ]
 
-    /// Apple OCR languages mapping from Language enum to BCP-47 language codes.
-    /// - Parameter isModernOCR: Whether to include languages for modern OCR API (macOS 15.0+)
-    /// - Returns: Dictionary mapping Language to BCP-47 language code
-    private func ocrLanguageDictionary(isModernOCR: Bool = false) -> [Language: String] {
-        var dictionary: [Language: String] = [
-            // Base languages supported in legacy OCR
-            .simplifiedChinese: "zh-Hans",
-            .traditionalChinese: "zh-Hant",
-            .classicalChinese: "zh-Hans", // Treat as Simplified Chinese for OCR, for `isSupportedOCRLanguage`
-            .english: "en-US",
-            .japanese: "ja-JP",
-            .korean: "ko-KR",
-            .french: "fr-FR",
-            .spanish: "es-ES",
-            .portuguese: "pt-BR",
-            .italian: "it-IT",
-            .german: "de-DE",
-            .russian: "ru-RU",
-            .ukrainian: "uk-UA",
-            // macOS 14.5
-            .thai: "th-TH",
-            .vietnamese: "vi-VN",
-            // macOS 15+
-            .arabic: "ar-SA",
-        ]
-
-        if isModernOCR {
-            // Additional languages in modern OCR API (macOS 15.0+)
-            dictionary.merge([
-                .turkish: "tr-TR",
-                .indonesian: "id-ID",
-                .czech: "cs-CZ",
-                .danish: "da-DK",
-                .dutch: "nl-NL",
-                .norwegian: "no-NO",
-                .malay: "ms-MY",
-                .polish: "pl-PL",
-                .romanian: "ro-RO",
-                .swedish: "sv-SE",
-            ]) { _, new in new }
-        }
-
-        return dictionary
-    }
-
-    /// Returns sorted OCR languages for Apple OCR recognition.
-    /// - Parameter isModernOCR: Whether to return languages for modern OCR API (macOS 15.0+) which supports more languages
-    /// - Note: The order of languages is important for recognition accuracy.
-    private func sortedOCRLanguages(isModernOCR: Bool = false) -> [Language] {
-        // Base languages supported in legacy OCR (macOS 14.x and earlier)
-        var languages: [Language] = [
-            .english,
-            .simplifiedChinese,
-            .traditionalChinese,
-            .classicalChinese,
-            .japanese,
-            .korean,
-            .french,
-            .spanish,
-            .portuguese,
-            .italian,
-            .german,
-            .russian,
-            .ukrainian,
-            // macOS 14.5
-            .thai,
-            .vietnamese,
-            // macOS 15+
-            .arabic,
-        ]
-
-        if isModernOCR {
-            // Additional languages in modern OCR API (macOS 15.0+)
-            languages.append(contentsOf: [
-                .turkish,
-                .indonesian,
-                .czech,
-                .danish,
-                .dutch,
-                .norwegian,
-                .malay,
-                .polish,
-                .romanian,
-                .swedish,
-            ])
-        }
-
-        return languages
-    }
+    /// Recognition order matters when Vision has multiple candidate languages.
+    private let ocrLanguages: [Language] = [
+        .english, .simplifiedChinese, .traditionalChinese, .classicalChinese, .japanese,
+        .korean, .french, .spanish, .portuguese, .italian, .german, .russian, .ukrainian,
+        .thai, .vietnamese, .arabic, .turkish, .indonesian, .czech, .danish, .dutch,
+        .norwegian, .malay, .polish, .romanian, .swedish,
+    ]
 
     /// Get sorted OCR recognition languages for a specific language.
-    private func sortedOCRRecognitionLanguages(for language: Language, isModernOCR: Bool = false)
+    private func sortedOCRRecognitionLanguages(for language: Language)
         -> [Language] {
         // User preferred languages
         let perferredLanguages = LanguagePreferences.preferred
 
         var finalRecognitionLanguages = sortOCRLanguages(
-            recognitionLanguages: sortedOCRLanguages(isModernOCR: isModernOCR),
+            recognitionLanguages: ocrLanguages,
             preferredLanguages: perferredLanguages
         )
 

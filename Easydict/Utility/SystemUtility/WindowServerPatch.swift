@@ -9,7 +9,6 @@
 import AppKit
 import ObjectiveC
 
-@available(macOS 26, *)
 enum WindowServerPatch {
     // MARK: Internal
 

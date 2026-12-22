@@ -27,7 +27,6 @@ extension [RecognizedTextObservation] {
 
 // MARK: - Conversion to OCRTextObservation
 
-@available(macOS 15.0, *)
 extension RecognizedTextObservation {
     /// Converts this RecognizedTextObservation to unified OCRTextObservation format.
     ///
@@ -70,7 +69,6 @@ extension RecognizedTextObservation {
     }
 }
 
-@available(macOS 15.0, *)
 extension [RecognizedTextObservation] {
     /// Converts array of RecognizedTextObservation to unified OCRTextObservation format.
     ///

@@ -22,11 +22,7 @@ final class QRCode {
 
         let payloads: [String]
         do {
-            if #available(macOS 15.0, *) {
-                payloads = try await detectModern(in: cgImage)
-            } else {
-                payloads = try await detectLegacy(in: cgImage)
-            }
+            payloads = try await detectModern(in: cgImage)
         } catch is CancellationError {
             throw CancellationError()
         } catch {
@@ -71,7 +67,6 @@ final class QRCode {
     // MARK: Private
 
     /// Uses Vision's native async API on systems that support it.
-    @available(macOS 15.0, *)
     private func detectModern(in cgImage: CGImage) async throws -> [String] {
         var request = DetectBarcodesRequest()
         request.symbologies = [.qr]
@@ -81,26 +76,6 @@ final class QRCode {
             return observations.compactMap(\.payloadString)
         } catch VisionError.requestCancelled(_) {
             throw CancellationError()
-        }
-    }
-
-    /// Keeps synchronous Vision work off the cooperative executor on older systems.
-    private func detectLegacy(in cgImage: CGImage) async throws -> [String] {
-        try await withCheckedThrowingContinuation { continuation in
-            // Vision can synchronously wait for utility workers when acquiring image contexts.
-            // Set the blocking work item's QoS explicitly while the caller remains suspended.
-            DispatchQueue.global(qos: .utility).async(qos: .utility, flags: .enforceQoS) {
-                do {
-                    let request = VNDetectBarcodesRequest()
-                    request.symbologies = [.qr]
-                    try VNImageRequestHandler(cgImage: cgImage).perform([request])
-
-                    let observations = request.results ?? []
-                    continuation.resume(returning: observations.compactMap(\.payloadStringValue))
-                } catch {
-                    continuation.resume(throwing: error)
-                }
-            }
         }
     }
 

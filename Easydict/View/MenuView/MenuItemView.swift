@@ -7,7 +7,6 @@
 //
 
 import Defaults
-import SettingsAccess
 import SFSafeSymbols
 import SwiftUI
 
@@ -64,6 +63,7 @@ struct MenuItemView: View {
 
     // MARK: Private
 
+    @Environment(\.openSettings) private var openSettings
     @Environment(\.openURL) private var openURL
 
     private let currentVersion =
@@ -117,27 +117,11 @@ struct MenuItemView: View {
     }
 
     /// Settings item
-    @ViewBuilder private var settingItem: some View {
-        let titleKey = LocalizedStringKey("Settings...")
-        if #available(macOS 14.0, *) {
-            SettingsLink {
-                Text(titleKey)
-            } preAction: {
-                logInfo("Open App Settings")
-                NSApplication.shared.activateApp()
-            } postAction: {
-                // nothing to do
-            }
-        } else {
-            Button(titleKey) {
-                logInfo("Open App Settings")
-                NSApplication.shared.activateApp()
-
-                // Refer https://stackoverflow.com/a/77265223/8378840
-                NSApplication.shared.sendAction(
-                    Selector(("showSettingsWindow:")), to: nil, from: nil
-                )
-            }
+    private var settingItem: some View {
+        Button("Settings...") {
+            logInfo("Open App Settings")
+            NSApplication.shared.activateApp()
+            openSettings()
         }
     }
 

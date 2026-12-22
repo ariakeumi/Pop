@@ -25,7 +25,7 @@ struct AcknowListView: View {
             AcknowListSwiftUIView(acknowList: acknowList)
                 .listStyle(.sidebar)
         }
-        .thickMaterialWindowBackground()
+        .containerBackground(.thickMaterial, for: .window)
     }
 
     // MARK: Private

@@ -11,7 +11,6 @@ import Translation
 
 // MARK: - TranslationManager
 
-@available(macOS 15.0, *)
 class TranslationManager: ObservableObject {
     // MARK: Internal
 

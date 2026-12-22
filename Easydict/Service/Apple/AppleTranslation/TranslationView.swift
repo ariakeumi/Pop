@@ -11,7 +11,6 @@ import Translation
 
 // MARK: - TranslationView
 
-@available(macOS 15.0, *)
 struct TranslationView: View {
     @ObservedObject var manager: TranslationManager
 

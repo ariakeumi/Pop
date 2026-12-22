@@ -38,7 +38,6 @@ public class OCRTextProcessor {
     /// Processes raw OCR observations to produce a structured `OCRResult` (Unified API version).
     ///
     /// This is the unified entry point for the processor that works with `OCRTextObservation`.
-    /// It provides the same functionality as the legacy version but uses the unified observation format.
     ///
     /// - Parameters:
     ///   - ocrResult: The result object to be populated.
@@ -46,7 +45,6 @@ public class OCRTextProcessor {
     ///   - ocrImage: The source image, used for spatial calculations.
     ///   - smartMerging: A flag to enable the advanced text processing pipeline.
     ///   - textAnalysis: Optional text analysis data for enhanced processing.
-    ///   - legacyObservations: Optional legacy observations for intelligent processing pipeline.
     func setupOCRResult(
         _ ocrResult: OCRResult,
         observations: [OCRTextObservation],

@@ -58,11 +58,7 @@ enum SettingTab: String, CaseIterable, Identifiable {
         case .service:
             .briefcase
         case .translation:
-            if #available(macOS 14.4, *) {
-                .translate
-            } else {
-                .characterBubble
-            }
+            .translate
         case .selection:
             .highlighter
         case .screenshot:

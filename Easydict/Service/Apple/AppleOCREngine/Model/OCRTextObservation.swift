@@ -10,8 +10,7 @@ import Foundation
 
 // MARK: - OCRTextObservation
 
-/// OCRTextObservation is a compatible version of RecognizedTextObservation and VNRecognizedTextObservation
-/// that provides a unified interface for both modern and legacy Vision APIs.
+/// Text, geometry and confidence extracted from a Vision observation.
 struct OCRTextObservation: Codable, Equatable, CustomStringConvertible {
     let topLeft: CGPoint
     let topRight: CGPoint

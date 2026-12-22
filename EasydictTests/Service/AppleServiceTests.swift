@@ -13,14 +13,12 @@ import Translation
 /// Tests for Apple translation and language services
 @Suite("Apple Services", .tags(.apple, .integration))
 struct AppleServiceTests {
-    @available(macOS 15.0, *)
     @Test("Apple Service Language Availability")
     func testLanguageAvailability() async {
         await AppleService().prepareSupportedLanguages()
     }
 
     @MainActor
-    @available(macOS 15.0, *)
     @Test("Apple Offline Translation", .tags(.requiresLocalEnvironment))
     func testAppleOfflineTranslation() async throws {
         let translationService = AppleTranslation(

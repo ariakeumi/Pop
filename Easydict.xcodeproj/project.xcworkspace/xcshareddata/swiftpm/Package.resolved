@@ -1,5 +1,5 @@
 {
-  "originHash" : "58fc7ade5942a4ff24598044e9b344e3fd72c3b0dfcf8cde22d179caed2604dd",
+  "originHash" : "35e5af1df367a614c775d48d08b2f80a78fd0189bcd3d9915f2f85e78c44d8c9",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -154,15 +154,6 @@
       }
     },
     {
-      "identity" : "hue",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/zenangst/Hue",
-      "state" : {
-        "revision" : "b9d920cee4ba795fefb828d130744eee1e3d2feb",
-        "version" : "5.0.1"
-      }
-    },
-    {
       "identity" : "interop-ios-for-google-sdks",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/google/interop-ios-for-google-sdks.git",
@@ -244,15 +235,6 @@
       }
     },
     {
-      "identity" : "omentextfield",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/Renset/OmenTextField",
-      "state" : {
-        "branch" : "main",
-        "revision" : "4e077092b140241d7b3448352ade33a839478892"
-      }
-    },
-    {
       "identity" : "openai",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/MacPaw/OpenAI",
@@ -307,30 +289,12 @@
       }
     },
     {
-      "identity" : "settingsaccess",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/orchetect/SettingsAccess",
-      "state" : {
-        "revision" : "08e80c35501f273afa2f5d6f737429bbe395ff81",
-        "version" : "2.1.0"
-      }
-    },
-    {
       "identity" : "sfsafesymbols",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/SFSafeSymbols/SFSafeSymbols",
       "state" : {
         "revision" : "e2e28f4e56e1769c2ec3c61c9355fc64eb7a535a",
         "version" : "5.3.0"
-      }
-    },
-    {
-      "identity" : "snapkit",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/SnapKit/SnapKit",
-      "state" : {
-        "revision" : "f222cbdf325885926566172f6f5f06af95473158",
-        "version" : "5.6.0"
       }
     },
     {
