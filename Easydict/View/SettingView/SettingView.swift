@@ -104,6 +104,7 @@ struct SettingView: View {
             }
         }
         .frame(minWidth: 800, idealWidth: 960, minHeight: 540, idealHeight: 720)
+        .background(SettingsTitleBar())
         .onAppear {
             let savedTab = SettingTab(rawValue: settingsSelectedTab) ?? .general
             if selection != savedTab {
@@ -156,6 +157,34 @@ struct SettingView: View {
             ScreenshotTab()
         case .about:
             AboutTab()
+        }
+    }
+}
+
+// MARK: - SettingsTitleBar
+
+// Settings can retain its standard title bar despite the scene's hiddenTitleBar style.
+private struct SettingsTitleBar: NSViewRepresentable {
+    // MARK: Internal
+
+    func makeNSView(context _: Context) -> NSView {
+        TitleBarView()
+    }
+
+    func updateNSView(_: NSView, context _: Context) {}
+
+    // MARK: Private
+
+    private final class TitleBarView: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let window else { return }
+            DispatchQueue.main.async { [weak self, weak window] in
+                guard let window, self?.window === window else { return }
+                window.titleVisibility = .hidden
+                window.titlebarAppearsTransparent = true
+                window.titlebarSeparatorStyle = .none
+            }
         }
     }
 }
