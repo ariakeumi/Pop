@@ -31,6 +31,12 @@ final class QueryEditor: QueryMenuTextView {
         enabledTextCheckingTypes = checks.rawValue
         updateParagraphStyle()
         updateColors()
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(textStorageDidChange),
+            name: NSTextStorage.didProcessEditingNotification,
+            object: textStorage
+        )
     }
 
     @available(*, unavailable)
@@ -105,6 +111,17 @@ final class QueryEditor: QueryMenuTextView {
     }
 
     // MARK: Private
+
+    private var wasEmpty = true
+
+    @objc
+    private func textStorageDidChange() {
+        // TextKit can redraw only the edited glyphs, leaving the rest of the placeholder visible.
+        let isEmpty = textStorage?.length == 0
+        guard isEmpty != wasEmpty else { return }
+        wasEmpty = isEmpty
+        needsDisplay = true
+    }
 
     private func updateColors() {
         drawsBackground = false
