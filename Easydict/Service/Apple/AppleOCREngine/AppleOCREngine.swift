@@ -8,6 +8,7 @@
 
 import AppKit
 import CoreImage
+import Defaults
 import Foundation
 import NaturalLanguage
 @preconcurrency import Vision
@@ -50,7 +51,7 @@ public class AppleOCREngine {
             image: image,
             language: language,
             requiresAccurateRecognition: requiresAccurateRecognition,
-            detectsQRCodes: true
+            detectsQRCodes: Defaults[.detectQR]
         )
     }
 

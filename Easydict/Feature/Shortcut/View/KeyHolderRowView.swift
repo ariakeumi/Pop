@@ -23,7 +23,6 @@ struct KeyHolderRowView: View {
             Spacer()
             KeyHolderWrapper(shortcutType: action, confictAlterMessage: $confictAlterMessage)
                 .frame(width: 150, height: 28)
-                .borderedCard()
         }
     }
 }

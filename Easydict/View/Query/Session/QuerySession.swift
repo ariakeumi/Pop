@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import Defaults
 
 /// One query per window. Owns the input, language detection and cancellation boundary.
 @MainActor
@@ -223,7 +224,8 @@ final class QuerySession {
     private func run(reusing combined: QueryService? = nil) {
         guard model.canQueryText else { return }
         results.run(reusing: combined)
-        if config.autoPlayAudio, model.queryText.isEnglishWord(withLanguage: model.queryFromLanguage) {
+        if Defaults[.readSourceAloud] ||
+            (config.autoPlayAudio && model.queryText.isEnglishWord(withLanguage: model.queryFromLanguage)) {
             playAudio()
         }
     }

@@ -15,36 +15,22 @@ import SwiftUI
 struct TranslationTab: View {
     var body: some View {
         Form {
+            ShortcutListSection(
+                "global_shortcut_setting", actions: [
+                    .selectTranslate,
+                    .snipTranslate,
+                    .inputTranslate,
+                    .pasteboardTranslate,
+                ]
+            )
+
             Section {
                 FirstAndSecondLanguageSettingView()
             } header: {
                 Text("setting.general.query_language.header")
             }
 
-            Section {
-                SheetChevronRow(
-                    "setting.translation.sheet.window_and_display",
-                    width: 580
-                ) {
-                    WindowDisplaySheet()
-                }
-
-                SheetChevronRow(
-                    "setting.translation.sheet.language_and_speech",
-                    width: 580
-                ) {
-                    LanguageAndSpeechSheet()
-                }
-
-                SheetChevronRow(
-                    "setting.translation.sheet.behavior_and_processing",
-                    width: 580
-                ) {
-                    TranslationBehaviorSheet()
-                }
-            } header: {
-                Text("advanced")
-            }
+            TranslationBehaviorSections()
         }
         .formStyle(.grouped)
     }

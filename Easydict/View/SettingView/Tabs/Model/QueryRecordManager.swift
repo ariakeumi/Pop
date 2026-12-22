@@ -38,7 +38,7 @@ class QueryRecordManager {
             case .favorites:
                 return nil
             case .history:
-                return QueryRecordManager.maxHistoryCount
+                return max(1, Defaults[.historyLimit])
             }
         }
 
@@ -178,9 +178,6 @@ class QueryRecordManager {
     }
 
     // MARK: Private
-
-    /// Maximum number of history records to keep.
-    private static let maxHistoryCount = 1000
 
     /// Returns all records stored for the specified type.
     private func loadRecords(for type: RecordType) -> [QueryRecord] {

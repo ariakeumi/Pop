@@ -20,6 +20,12 @@ enum SettingTab: String, CaseIterable, Identifiable {
     case translation
     case selection
     case screenshot
+    case window
+    case speech
+    case favorites
+    case history
+    case privacy
+    case transfer
     case about
 
     // MARK: Internal
@@ -42,6 +48,18 @@ enum SettingTab: String, CaseIterable, Identifiable {
             "setting.tab.selection"
         case .screenshot:
             "setting.tab.screenshot"
+        case .window:
+            "setting.translation.sheet.window_and_display"
+        case .speech:
+            "setting.translation.sheet.language_and_speech"
+        case .favorites:
+            "favorites.tab"
+        case .history:
+            "history.tab"
+        case .privacy:
+            "privacy"
+        case .transfer:
+            "settings.transfer"
         case .about:
             "setting.about"
         }
@@ -63,6 +81,18 @@ enum SettingTab: String, CaseIterable, Identifiable {
             .highlighter
         case .screenshot:
             .cameraViewfinder
+        case .window:
+            .macwindow
+        case .speech:
+            .speakerWave2
+        case .favorites:
+            .star
+        case .history:
+            .clock
+        case .privacy:
+            .handRaised
+        case .transfer:
+            .arrowUpArrowDown
         case .about:
             .infoBubble
         }
@@ -76,12 +106,19 @@ struct SettingView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            List(SettingTab.allCases, selection: sidebarSelection) { tab in
-                Label(tab.titleKey, systemSymbol: tab.icon)
-                    .labelStyle(.titleAndIcon)
-                    .frame(minHeight: Self.rowHeight)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8))
-                    .tag(tab)
+            List(selection: sidebarSelection) {
+                Section("setting.tab.translation") {
+                    rows([.translation, .service, .window, .speech, .selection])
+                    if records {
+                        rows([.favorites, .history])
+                    }
+                }
+                Section("OCR") {
+                    rows([.screenshot, .ocr])
+                }
+                Section("setting_general") {
+                    rows([.general, .shortcuts, .transfer, .privacy, .about])
+                }
             }
             .listStyle(.sidebar)
             .contentMargins(.top, Self.topInset, for: .scrollContent)
@@ -105,17 +142,6 @@ struct SettingView: View {
         }
         .frame(minWidth: 800, idealWidth: 960, minHeight: 540, idealHeight: 720)
         .background(SettingsTitleBar())
-        .onAppear {
-            let savedTab = SettingTab(rawValue: settingsSelectedTab) ?? .general
-            if selection != savedTab {
-                selection = savedTab
-            }
-        }
-        .onChange(of: selection) { _, newValue in
-            if settingsSelectedTab != newValue.rawValue {
-                settingsSelectedTab = newValue.rawValue
-            }
-        }
     }
 
     // MARK: Private
@@ -123,14 +149,19 @@ struct SettingView: View {
     private static let topInset: CGFloat = 10
     private static let rowHeight: CGFloat = 32
 
-    @State private var selection = SettingTab(rawValue: Defaults[.settingsSelectedTab]) ?? .general
-
+    @Default(.enableQueryRecords) private var records
     @Default(.settingsSelectedTab) private var settingsSelectedTab
+
+    private var selection: SettingTab {
+        let tab = SettingTab(rawValue: settingsSelectedTab) ?? .general
+        if !records, tab == .favorites || tab == .history { return .general }
+        return tab
+    }
 
     private var sidebarSelection: Binding<SettingTab?> {
         Binding(
             get: { selection },
-            set: { if let tab = $0 { selection = tab } }
+            set: { if let tab = $0 { settingsSelectedTab = tab.rawValue } }
         )
     }
 
@@ -155,8 +186,28 @@ struct SettingView: View {
             SelectionTab()
         case .screenshot:
             ScreenshotTab()
+        case .window:
+            WindowDisplaySheet()
+        case .speech:
+            LanguageAndSpeechSheet()
+        case .favorites:
+            FavoritesTab(selectedSection: .favorites)
+        case .history:
+            FavoritesTab(selectedSection: .history)
+        case .privacy:
+            PrivacyTab()
+        case .transfer:
+            TransferTab()
         case .about:
             AboutTab()
+        }
+    }
+
+    private func rows(_ tabs: [SettingTab]) -> some View {
+        ForEach(tabs) { tab in
+            Label(tab.titleKey, systemSymbol: tab.icon)
+                .frame(minHeight: 26)
+                .tag(tab)
         }
     }
 }

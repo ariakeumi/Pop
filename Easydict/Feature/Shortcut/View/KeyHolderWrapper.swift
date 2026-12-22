@@ -8,192 +8,123 @@
 
 import AppKit
 import Defaults
-import KeyHolder
 import Magnet
+import Sauce
+import SFSafeSymbols
 import SwiftUI
 
 // MARK: - KeyHolderWrapper
 
-struct KeyHolderWrapper: NSViewRepresentable {
-    // MARK: Lifecycle
-
-    init(shortcutType: ShortcutAction, confictAlterMessage: Binding<ShortcutConfictAlertMessage>) {
-        self.type = shortcutType
-        _confictAlterMessage = confictAlterMessage
-    }
-
-    // MARK: Internal
+struct KeyHolderWrapper: View {
+    let shortcutType: ShortcutAction
 
     @Binding var confictAlterMessage: ShortcutConfictAlertMessage
 
-    func makeCoordinator() -> Coordinator {
-        .init(shortcutType: type, confictAlterMessage: $confictAlterMessage)
-    }
-
-    func makeNSView(context: Context) -> some NSView {
-        let recordView = RecordView(frame: CGRect.zero)
-        recordView.delegate = context.coordinator
-        recordView.layer?.cornerRadius = 6.0
-        recordView.layer?.masksToBounds = true
-        recordView.clearButtonMode = .whenRecorded
-
-        context.coordinator.restoreKeyCombo(recordView)
-        return recordView
-    }
-
-    func updateNSView(_ nsView: NSViewType, context: Context) {}
-
-    // MARK: Private
-
-    private var type: ShortcutAction
-}
-
-// MARK: KeyHolderWrapper.Coordinator
-
-extension KeyHolderWrapper {
-    class Coordinator: NSObject, RecordViewDelegate {
-        // MARK: Lifecycle
-
-        init(
-            shortcutType: ShortcutAction, confictAlterMessage: Binding<ShortcutConfictAlertMessage>
-        ) {
-            self.action = shortcutType
-            _confictAlterMessage = confictAlterMessage
-        }
-
-        // MARK: Internal
-
-        @Binding var confictAlterMessage: ShortcutConfictAlertMessage
-
-        func recordViewShouldBeginRecording(_: KeyHolder.RecordView) -> Bool {
-            MyConfiguration.shared.isRecordingSelectTextShortcutKey = true
-            return true
-        }
-
-        func recordView(_: KeyHolder.RecordView, canRecordKeyCombo _: Magnet.KeyCombo) -> Bool {
-            true
-        }
-
-        func recordViewDidEndRecording(_: RecordView) {
-            MyConfiguration.shared.isRecordingSelectTextShortcutKey = false
-        }
-
-        func recordView(_ recordView: RecordView, didChangeKeyCombo keyCombo: KeyCombo?) {
-            if let key = keyCombo {
-                // shortcut validate confict
-                if ShortcutManager.validateShortcut(key, excluding: action) {
-                    let title =
-                        String(
-                            localized:
-                            "shortcut_confict_title \(key.keyEquivalentModifierMaskString + key.characters)"
-                        )
-                    let message =
-                        String(
-                            localized:
-                            "shortcut_confict_message \(ShortcutManager.shared.confictShortcutTitle)"
-                        )
-                    confictAlterMessage = ShortcutConfictAlertMessage(
-                        title: title,
-                        message: message
-                    )
-                    recordView.clear()
-                    HotKeyCenter.shared.unregisterHotKey(with: action.rawValue)
-                    return
-                }
-            } else {
-                // clear shortcut
-                ShortcutManager.shared.updateMenu(action)
-            }
-            storeKeyCombo(with: keyCombo)
-            ShortcutManager.shared.bindingGlobalShortcutAction(keyCombo: keyCombo, action: action)
-        }
-
-        /// Restore the key combo for the given record view based on the shortcut type.
-        func restoreKeyCombo(_ recordView: RecordView) {
-            let keyCombo = getKeyCombo()
-            recordView.keyCombo = keyCombo
-            ShortcutManager.shared.bindingGlobalShortcutAction(keyCombo: keyCombo, action: action)
-        }
-
-        /// Store the key combo for the shortcut type.
-        func storeKeyCombo(with keyCombo: KeyCombo?) {
-            setKeyCombo(keyCombo)
-        }
-
-        // MARK: Private
-
-        private var action: ShortcutAction
-
-        /// Mapping from ShortcutType to corresponding Defaults.Key
-        private var shortcutTypeToDefaultsKey: [ShortcutAction: DefaultsKeyWrapper] {
-            [
-                .inputTranslate: DefaultsKeyWrapper(.inputShortcut),
-                .snipTranslate: DefaultsKeyWrapper(.snipShortcut),
-                .selectTranslate: DefaultsKeyWrapper(.selectionShortcut),
-                .toggleAutoSelectText: DefaultsKeyWrapper(.toggleAutoSelectTextShortcut),
-                .silentScreenshotOCR: DefaultsKeyWrapper(.silentScreenshotOCRShortcut),
-                .pasteboardTranslate: DefaultsKeyWrapper(.pasteboardTranslateShortcut),
-                .translateAndReplace: DefaultsKeyWrapper(.translateAndReplaceShortcut),
-                .polishAndReplace: DefaultsKeyWrapper(.polishAndReplaceShortcut),
-                .screenshotOCR: DefaultsKeyWrapper(.screenshotOCRShortcut),
-                .pasteboardOCR: DefaultsKeyWrapper(.pasteboardOCRShortcut),
-                .showOCRWindow: DefaultsKeyWrapper(.showOCRWindowShortcut),
-                .clearInput: DefaultsKeyWrapper(.clearInputShortcut),
-                .clearAll: DefaultsKeyWrapper(.clearAllShortcut),
-                .copy: DefaultsKeyWrapper(.copyShortcut),
-                .copyFirstResult: DefaultsKeyWrapper(.copyFirstResultShortcut),
-                .focus: DefaultsKeyWrapper(.focusShortcut),
-                .play: DefaultsKeyWrapper(.playShortcut),
-                .retry: DefaultsKeyWrapper(.retryShortcut),
-                .toggle: DefaultsKeyWrapper(.toggleShortcut),
-                .pin: DefaultsKeyWrapper(.pinShortcut),
-                .hide: DefaultsKeyWrapper(.hideShortcut),
-                .increaseFontSize: DefaultsKeyWrapper(.increaseFontSize),
-                .decreaseFontSize: DefaultsKeyWrapper(.decreaseFontSize),
-                .google: DefaultsKeyWrapper(.googleShortcut),
-                .eudic: DefaultsKeyWrapper(.eudicShortcut),
-            ]
-        }
-
-        // MARK: - Private Helper Methods
-
-        /// Get the current key combo for the shortcut type.
-        private func getKeyCombo() -> KeyCombo? {
-            guard let defaultsKey = shortcutTypeToDefaultsKey[action] else { return nil }
-            return defaultsKey.getValue()
-        }
-
-        /// Set the key combo for the shortcut type.
-        private func setKeyCombo(_ keyCombo: KeyCombo?) {
-            guard let defaultsKey = shortcutTypeToDefaultsKey[action] else { return }
-            defaultsKey.setValue(keyCombo)
+    var body: some View {
+        if let key = shortcutType.defaultsKey {
+            ShortcutRecorder(action: shortcutType, key: key, conflict: $confictAlterMessage)
         }
     }
 }
 
-// MARK: - DefaultsKeyWrapper
+// MARK: - ShortcutRecorder
 
-/// A wrapper to handle type-erased access to Defaults.Key<KeyCombo?>
-private struct DefaultsKeyWrapper {
+private struct ShortcutRecorder: View {
     // MARK: Lifecycle
 
-    init(_ key: Defaults.Key<KeyCombo?>) {
-        self.getter = { Defaults[key] }
-        self.setter = { Defaults[key] = $0 }
+    init(action: ShortcutAction, key: Defaults.Key<KeyCombo?>, conflict: Binding<ShortcutConfictAlertMessage>) {
+        self.action = action
+        _combo = .init(key)
+        _conflict = conflict
     }
 
     // MARK: Internal
 
-    func getValue() -> KeyCombo? {
-        getter()
-    }
-
-    func setValue(_ value: KeyCombo?) {
-        setter(value)
+    var body: some View {
+        HStack {
+            Button {
+                if monitor == nil { begin() } else { stop() }
+            } label: {
+                Group {
+                    if monitor != nil {
+                        Text("settings.record")
+                    } else if let combo {
+                        Text(verbatim: combo.keyEquivalentModifierMaskString +
+                            (combo.doubledModifiers ? " × 2" : combo.keyEquivalent.uppercased()))
+                    } else {
+                        Text("shortcut")
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+            if combo != nil {
+                Button {
+                    save(nil)
+                } label: {
+                    Label("common.delete", systemSymbol: .xmarkCircle).labelStyle(.iconOnly)
+                }
+                .buttonStyle(.borderless)
+            }
+        }
+        .onDisappear { stop() }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in
+            stop()
+        }
     }
 
     // MARK: Private
 
-    private let getter: () -> KeyCombo?
-    private let setter: (KeyCombo?) -> ()
+    @Binding private var conflict: ShortcutConfictAlertMessage
+    @State private var monitor: Any?
+
+    private let action: ShortcutAction
+    @Default private var combo: KeyCombo?
+
+    /// Match physical keys and double taps while the recording button is active.
+    private func begin() {
+        let taps = ModifierEventHandler()
+        taps.doubleTapped = { flags in
+            if let value = KeyCombo(doubledCocoaModifiers: flags) { save(value) }
+        }
+        monitor = NSEvent.addLocalMonitorForEvents(
+            matching: [.keyDown, .flagsChanged, .leftMouseDown, .rightMouseDown]
+        ) { event in
+            switch event.type {
+            case .flagsChanged:
+                taps.handleModifiersEvent(with: event.modifierFlags, timestamp: event.timestamp)
+                return event
+            case .keyDown:
+                if event.keyCode == 53 { stop(); return nil }
+                if let key = Sauce.shared.key(for: Int(event.keyCode)),
+                   let value = KeyCombo(key: key, cocoaModifiers: event.modifierFlags) {
+                    save(value)
+                }
+                return nil
+            default:
+                DispatchQueue.main.async { stop() }
+                return event
+            }
+        }
+    }
+
+    private func stop() {
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+    }
+
+    private func save(_ value: KeyCombo?) {
+        stop()
+        if let value, ShortcutManager.validateShortcut(value, excluding: action) {
+            conflict = .init(
+                title: String(
+                    localized: "shortcut_confict_title \(value.keyEquivalentModifierMaskString + value.characters)"
+                ),
+                message: String(localized: "shortcut_confict_message \(ShortcutManager.shared.confictShortcutTitle)")
+            )
+            return
+        }
+        combo = value
+        if value == nil { ShortcutManager.shared.updateMenu(action) }
+        ShortcutManager.shared.bindingGlobalShortcutAction(keyCombo: value, action: action)
+    }
 }

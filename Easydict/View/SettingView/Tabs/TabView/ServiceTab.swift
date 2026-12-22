@@ -442,7 +442,12 @@ private struct ServiceDetailView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             } else {
-                WindowConfigurationView(windowType: viewModel.windowType)
+                Form {
+                    Section {
+                        WindowConfigurationView(windowType: viewModel.windowType)
+                    }
+                }
+                .formStyle(.grouped)
             }
         }
     }

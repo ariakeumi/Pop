@@ -37,22 +37,19 @@ struct WindowConfigurationView: View {
     let windowType: QueryWindowType
 
     var body: some View {
-        Form {
-            Section {
-                NotifyingToggle(
-                    title: "setting.service.show_input_text_field",
-                    isOn: $showInputTextField,
-                    windowType: windowType
-                )
+        Group {
+            NotifyingToggle(
+                title: "setting.service.show_input_text_field",
+                isOn: $showInputTextField,
+                windowType: windowType
+            )
 
-                NotifyingToggle(
-                    title: "setting.service.show_select_language_bar",
-                    isOn: $showSelectLanguageTextField,
-                    windowType: windowType
-                )
-            }
+            NotifyingToggle(
+                title: "setting.service.show_select_language_bar",
+                isOn: $showSelectLanguageTextField,
+                windowType: windowType
+            )
         }
-        .formStyle(.grouped)
     }
 }
 

@@ -7,6 +7,7 @@
 //
 
 import AppKit
+import Defaults
 import Foundation
 
 // MARK: - String Input Text Handling
@@ -135,6 +136,12 @@ extension String {
         // Remove comment blocks if enabled
         if MyConfiguration.shared.automaticallyRemoveCodeCommentSymbols {
             queryText = queryText.removingCommentBlockSymbols()
+        }
+
+        if Defaults[.joinHyphenatedWords] {
+            queryText = queryText.replacingOccurrences(
+                of: #"(?<=[A-Za-z])-\s+(?=[a-z])"#, with: "", options: .regularExpression
+            )
         }
 
         // Replace newlines with whitespace if enabled

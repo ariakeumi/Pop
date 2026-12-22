@@ -11,6 +11,7 @@ import Defaults
 import LaunchAtLogin
 import SFSafeSymbols
 import SwiftUI
+import UniformTypeIdentifiers
 
 // MARK: - GeneralTab
 
@@ -56,26 +57,17 @@ struct GeneralTab: View {
                         subtitleKey: "setting.general.query_records.description"
                     )
                 }
-
                 if enableQueryRecords {
-                    SheetChevronRow(
-                        "setting.general.query_records.view",
-                        sheetTitle: "setting.general.query_records",
-                        width: 680,
-                        height: 540
-                    ) {
-                        FavoritesTab()
+                    Picker("settings.capacity", selection: $historyLimit) {
+                        ForEach([100, 500, 1000, 5000], id: \.self) { Text($0.formatted()) }
                     }
+                    Text("settings.capacity.note").font(.footnote).foregroundStyle(.secondary)
                 }
             }
 
             Section {
                 SheetChevronRow("setting.general.menu_bar") {
                     MenuBarSettingsSheet()
-                }
-
-                SheetChevronRow("privacy", width: 560, height: 340) {
-                    PrivacyTab()
                 }
 
                 SheetChevronRow("setting.advance.header.vocabulary_notebook", height: 240) {
@@ -92,6 +84,7 @@ struct GeneralTab: View {
 
     @EnvironmentObject private var languageState: LanguageState
 
+    @Default(.historyLimit) private var historyLimit
     @Default(.appearanceType) private var appearanceType
     @Default(.fontSizeOptionIndex) private var fontSizeOptionIndex
     @Default(.enableQueryRecords) private var enableQueryRecords
@@ -218,7 +211,7 @@ private struct VocabularyNotebookSettingsSheet: View {
                             .truncationMode(.middle)
 
                         Button("setting.advance.vocabulary_notebook_choose_directory") {
-                            chooseVocabularyNotebookDirectory()
+                            choosingDirectory = true
                         }
                     }
                 } label: {
@@ -228,9 +221,22 @@ private struct VocabularyNotebookSettingsSheet: View {
             }
         }
         .formStyle(.grouped)
+        .fileImporter(isPresented: $choosingDirectory, allowedContentTypes: [.folder]) { result in
+            guard let url = try? result.get(), FileManager.default.isWritableFile(atPath: url.path) else {
+                notWritable = true
+                return
+            }
+            vocabularyNotebookDirectory = url.path
+        }
+        .alert("setting.advance.vocabulary_notebook_directory_not_writable", isPresented: $notWritable) {
+            Button("ok", role: .cancel) {}
+        }
     }
 
     // MARK: Private
+
+    @State private var choosingDirectory = false
+    @State private var notWritable = false
 
     @Default(.enableVocabularyNotebook) private var enableVocabularyNotebook
     @Default(.vocabularyNotebookDirectory) private var vocabularyNotebookDirectory
@@ -241,35 +247,120 @@ private struct VocabularyNotebookSettingsSheet: View {
             ? String(localized: "setting.advance.vocabulary_notebook_directory_placeholder")
             : vocabularyNotebookDirectory
     }
-
-    /// Presents an `NSOpenPanel` for choosing the vocabulary notebook directory.
-    private func chooseVocabularyNotebookDirectory() {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.allowsMultipleSelection = false
-        panel.canCreateDirectories = true
-        panel.prompt = String(localized: "setting.advance.vocabulary_notebook_choose_directory")
-
-        guard panel.runModal() == .OK, let url = panel.url else {
-            return
-        }
-
-        let directory = url.path
-        guard FileManager.default.isWritableFile(atPath: directory) else {
-            let alert = NSAlert()
-            alert.messageText = String(
-                localized: "setting.advance.vocabulary_notebook_directory_not_writable"
-            )
-            alert.addButton(withTitle: String(localized: "ok"))
-            alert.runModal()
-            return
-        }
-
-        vocabularyNotebookDirectory = directory
-    }
 }
 
 #Preview {
     GeneralTab()
+}
+
+// MARK: - TransferTab
+
+struct TransferTab: View {
+    // MARK: Internal
+
+    var body: some View {
+        Form {
+            Section {
+                Button { status = nil; importing = true } label: {
+                    Label("settings.import", systemSymbol: .squareAndArrowDown)
+                }
+                Button { status = nil; exporting = true } label: {
+                    Label("common.export", systemSymbol: .squareAndArrowUp)
+                }
+            } footer: {
+                Text("settings.transfer.note")
+            }
+            if let status {
+                Text(status)
+            }
+        }
+        .formStyle(.grouped)
+        .fileExporter(
+            isPresented: $exporting, document: SettingsBackup(),
+            contentType: .json, defaultFilename: "Pop"
+        ) { result in
+            if case .failure = result { status = "settings.transfer.error" }
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+            do {
+                let url = try result.get()
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                let data = try Data(contentsOf: url)
+                let backup = try JSONDecoder().decode(SettingsBackup.self, from: data)
+                guard backup.version == 1, backup.values.keys.contains(where: SettingsBackup.names.contains)
+                else { throw CocoaError(.fileReadCorruptFile) }
+                pending = backup
+            } catch {
+                status = "settings.transfer.error"
+            }
+        }
+        .confirmationDialog("settings.import", isPresented: Binding(
+            get: { pending != nil }, set: { if !$0 { pending = nil } }
+        ), titleVisibility: .visible) {
+            Button("settings.import") {
+                guard let pending else { return }
+                pending.apply()
+                status = "settings.imported"
+            }
+        } message: {
+            Text("settings.transfer.note")
+        }
+    }
+
+    // MARK: Private
+
+    @State private var exporting = false
+    @State private var importing = false
+    @State private var pending: SettingsBackup?
+    @State private var status: LocalizedStringKey?
+}
+
+// MARK: - SettingsBackup
+
+/// Only portable, non-sensitive switches may cross devices.
+private struct SettingsBackup: Codable, FileDocument {
+    // MARK: Lifecycle
+
+    init() {
+        self.version = 1
+        self.values = Dictionary(uniqueKeysWithValues: Self.keys.map { ($0.name, Defaults[$0]) })
+    }
+
+    init(configuration: ReadConfiguration) throws {
+        guard let data = configuration.file.regularFileContents else { throw CocoaError(.fileReadCorruptFile) }
+        self = try JSONDecoder().decode(Self.self, from: data)
+    }
+
+    // MARK: Internal
+
+    static let readableContentTypes: [UTType] = [.json]
+
+    static var names: Set<String> { Set(keys.map(\.name)) }
+
+    let version: Int
+    let values: [String: Bool]
+
+    func fileWrapper(configuration _: WriteConfiguration) throws -> FileWrapper {
+        try FileWrapper(regularFileWithContents: JSONEncoder().encode(self))
+    }
+
+    func apply() {
+        for key in Self.keys {
+            if let value = values[key.name] { Defaults[key] = value }
+        }
+    }
+
+    // MARK: Private
+
+    private static let keys: [Defaults.Key<Bool>] = [
+        .showInputAction, .showHistoryAction, .showFavoriteAction,
+        .detectQR, .joinHyphenatedWords, .readSourceAloud, .showSnipAction, .showPasteAction,
+        .showCaptureOCRAction, .showPasteOCRAction, .showGoogleQuickLink, .showEudicQuickLink,
+        .showQuickActionButton, .pinWindowWhenDisplayed, .enableMarkdownRendering,
+        .autoPlayAudio, .autoQueryOCRText, .autoQueryPastedText, .autoQueryWhenTextChanged,
+        .replaceNewlineWithSpace, .automaticallyRemoveCodeCommentSymbols, .automaticWordSegmentation,
+        .selectQueryTextWhenWindowActivate, .clearQueryWhenInputTranslate,
+        .keepPrevResultWhenSelectTranslateTextIsEmpty,
+    ]
 }

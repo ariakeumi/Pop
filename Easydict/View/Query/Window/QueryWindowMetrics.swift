@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import Defaults
 
 /// Size constraints and persisted frames for the translation panel.
 @MainActor
@@ -50,7 +51,10 @@ final class QueryWindowMetrics {
 
     func inputViewMaxHeight(_ type: QueryWindowType) -> CGFloat {
         guard MyConfiguration.shared.showInputTextField(key: .inputFieldCellVisible, windowType: type) else { return 0 }
-        if type == .fixed, let main = NSScreen.main { return main.frame.height * 0.3 }
+        if type == .fixed, let main = NSScreen.main {
+            let limit = Defaults[.inputHeightLimit]
+            return min(main.frame.height * 0.3, limit > 0 ? CGFloat(limit) : .infinity)
+        }
         return 75
     }
 

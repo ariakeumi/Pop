@@ -41,6 +41,15 @@ struct QueryTitleBar: View {
                 LanguageBarView(panel: panel)
                 Spacer(minLength: 0)
             }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) { actions }.labelStyle(.iconOnly).fixedSize()
+                Menu {
+                    actions
+                } label: {
+                    Image(systemSymbol: .ellipsisCircle)
+                }
+                .menuIndicator(.hidden)
+            }
             if google { link("google_icon", OpenLinkButton.google, tooltip("open_in_google", panel.shortcuts.google)) }
             if eudic { link("Eudic", OpenLinkButton.eudic, tooltip("open_in_eudic", panel.shortcuts.eudic)) }
             if quickActions { menu }
@@ -52,10 +61,51 @@ struct QueryTitleBar: View {
 
     // MARK: Private
 
+    @Default(.showPasteOCRAction) private var showPasteOCRAction
+    @Default(.showCaptureOCRAction) private var showCaptureOCRAction
+    @Default(.showPasteAction) private var showPasteAction
+    @Default(.showHistoryAction) private var showHistoryAction
+    @Default(.showFavoriteAction) private var showFavoriteAction
+    @Default(.showInputAction) private var showInputAction
+    @Default(.showSnipAction) private var showSnipAction
     @Default(.showGoogleQuickLink) private var google
     @Default(.showEudicQuickLink) private var eudic
     @Default(.showQuickActionButton) private var quickActions
     @Default(.enableQueryRecords) private var records
+
+    @ViewBuilder private var actions: some View {
+        Group {
+            if showSnipAction { shortcut(.snipTranslate) }
+            if showPasteAction { shortcut(.pasteboardTranslate) }
+            if showCaptureOCRAction { shortcut(.screenshotOCR) }
+            if showPasteOCRAction { shortcut(.pasteboardOCR) }
+            if showInputAction {
+                Button {
+                    let key = windowConfigurationKey(.inputFieldCellVisible, windowType: .fixed, defaultValue: true)
+                    Defaults[key].toggle()
+                    NotificationCenter.default.post(name: .didChangeWindowConfiguration, object: nil)
+                } label: {
+                    Label("settings.toggle_input", systemSymbol: .keyboard)
+                }
+                .help("settings.toggle_input")
+            }
+            if records, showHistoryAction {
+                Button {
+                    Defaults[.settingsSelectedTab] = SettingTab.history.rawValue
+                    NotificationCenter.default.post(name: .openSettings, object: nil)
+                } label: {
+                    Label("history.tab", systemSymbol: .clock)
+                }
+                .help("history.tab")
+            }
+            if records, showFavoriteAction {
+                Button { panel.performAction?(.addFavorite) } label: {
+                    Label("add_to_favorites", systemSymbol: .star)
+                }
+                .help("add_to_favorites")
+            }
+        }
+    }
 
     private var menu: some View {
         Menu {
@@ -77,6 +127,14 @@ struct QueryTitleBar: View {
         .fixedSize()
         .help(Text("quick_action"))
         .accessibilityLabel(Text("quick_action"))
+    }
+
+    private func shortcut(_ action: ShortcutAction) -> some View {
+        let title = LocalizedStringKey(action.localizedStringKey())
+        return Button { action.executeAction() } label: {
+            Label(title, systemSymbol: action.icon).labelStyle(.iconOnly)
+        }
+        .help(title)
     }
 
     private func link(_ icon: String, _ url: String, _ title: String) -> some View {

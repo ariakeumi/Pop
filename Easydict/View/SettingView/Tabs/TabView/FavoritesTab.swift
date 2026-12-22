@@ -14,23 +14,13 @@ import UniformTypeIdentifiers
 
 // MARK: - FavoritesTab
 
-/// Displays favorites and history in a single segmented view.
 struct FavoritesTab: View {
     // MARK: Internal
 
+    let selectedSection: FavoritesSection
+
     var body: some View {
         VStack(spacing: 16) {
-            Picker(selection: $selectedSection) {
-                Text("history.tab").tag(FavoritesSection.history)
-                Text("favorites.tab").tag(FavoritesSection.favorites)
-            } label: {
-                EmptyView()
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal)
-            .padding(.top)
-            .frame(width: 150)
-
             // Header
             HStack {
                 Text(headerTitleKey)
@@ -38,26 +28,20 @@ struct FavoritesTab: View {
                 Spacer()
                 HStack(spacing: 8) {
                     Button {
-                        clearAllRecords()
+                        confirmClear = true
                     } label: {
                         Label("common.delete", systemSymbol: .trash)
                             .labelStyle(.iconOnly)
                     }
                     .disabled(currentRecords.isEmpty)
 
-                    Menu {
-                        Button("favorites.export") {
-                            exportRecords(for: .favorites)
-                        }
-                        .disabled(favorites.isEmpty)
-                        Button("history.export") {
-                            exportRecords(for: .history)
-                        }
-                        .disabled(history.isEmpty)
+                    Button {
+                        exporting = true
                     } label: {
                         Label("common.export", systemSymbol: .squareAndArrowUp)
                             .labelStyle(.iconOnly)
                     }
+                    .disabled(currentRecords.isEmpty)
                     .frame(maxWidth: 60)
                 }
             }
@@ -92,7 +76,23 @@ struct FavoritesTab: View {
                 }
             }
         }
-        .borderedCard()
+        .fileExporter(
+            isPresented: $exporting,
+            document: exporting ? RecordCSV(contents: makeCSV(for: currentRecords)) : nil,
+            contentType: .commaSeparatedText,
+            defaultFilename: suggestedExportFileName(for: selectedSection == .favorites ? .favorites : .history)
+        ) { result in
+            if case let .failure(error) = result { logError("Export records failed: \(error)") }
+        }
+        .alert("clear_all", isPresented: $confirmClear) {
+            Button("common.delete", role: .destructive) {
+                QueryRecordManager.shared.clearAllRecords(for: selectedSection == .favorites ? .favorites : .history)
+                loadRecords()
+            }
+            Button("cancel", role: .cancel) {}
+        } message: {
+            Text(selectedSection == .favorites ? "favorites.clear_confirm" : "history.clear_confirm")
+        }
         .padding(16)
         .onReceive(
             Defaults.publisher(.favorites)
@@ -127,9 +127,11 @@ struct FavoritesTab: View {
         return formatter
     }()
 
-    @State private var selectedSection: FavoritesSection = .favorites
+    @State private var confirmClear = false
     @State private var favorites: [QueryRecord] = []
     @State private var history: [QueryRecord] = []
+
+    @State private var exporting = false
 
     private var currentRecords: [QueryRecord] {
         selectedSection == .favorites ? favorites : history
@@ -157,55 +159,10 @@ struct FavoritesTab: View {
         }
     }
 
-    /// Clears all records from the currently selected section.
-    private func clearAllRecords() {
-        let alert = NSAlert()
-        alert.messageText = NSLocalizedString("clear_all", comment: "")
-        alert.informativeText = selectedSection == .favorites
-            ? NSLocalizedString("favorites.clear_confirm", comment: "")
-            : NSLocalizedString("history.clear_confirm", comment: "")
-        alert.alertStyle = .warning
-        alert.addButton(withTitle: NSLocalizedString("ok", comment: ""))
-        alert.addButton(withTitle: NSLocalizedString("cancel", comment: ""))
-
-        let response = alert.runModal()
-        if response == .alertFirstButtonReturn {
-            switch selectedSection {
-            case .favorites:
-                QueryRecordManager.shared.clearAllRecords(for: .favorites)
-            case .history:
-                QueryRecordManager.shared.clearAllRecords(for: .history)
-            }
-            loadRecords()
-        }
-    }
-
     /// Loads the favorites and history data for display.
     private func loadRecords() {
         favorites = QueryRecordManager.shared.getAllRecords(for: .favorites)
         history = QueryRecordManager.shared.getAllRecords(for: .history)
-    }
-
-    /// Exports the records for the given type to a CSV file.
-    private func exportRecords(for type: QueryRecordManager.RecordType) {
-        let savePanel = NSSavePanel()
-        savePanel.allowedContentTypes = [UTType.commaSeparatedText]
-        savePanel.canCreateDirectories = true
-        savePanel.isExtensionHidden = false
-        savePanel.nameFieldStringValue = suggestedExportFileName(for: type)
-        savePanel.begin { response in
-            guard response == .OK, let url = savePanel.url else {
-                return
-            }
-            let records = QueryRecordManager.shared.getAllRecords(for: type)
-            let csv = makeCSV(for: records)
-            do {
-                try csv.write(to: url, atomically: true, encoding: .utf8)
-                NSWorkspace.shared.selectFile(url.path, inFileViewerRootedAtPath: "")
-            } catch {
-                logError("Export records failed: \(error)")
-            }
-        }
     }
 
     /// Builds a suggested export filename with a timestamp.
@@ -249,7 +206,7 @@ struct FavoritesTab: View {
 // MARK: - FavoritesSection
 
 /// Represents the section shown in the favorites tab.
-private enum FavoritesSection: String, CaseIterable, Identifiable {
+enum FavoritesSection: String, CaseIterable, Identifiable {
     case favorites
     case history
 
@@ -320,5 +277,31 @@ struct QueryRecordRow: View {
         // Trigger a new query with the stored text and languages
         let windowManager = QueryWindowManager.shared
         windowManager.showFloating(queryText: record.queryText, autoQuery: true, actionType: .inputQuery)
+    }
+}
+
+// MARK: - RecordCSV
+
+private struct RecordCSV: FileDocument {
+    // MARK: Lifecycle
+
+    init(contents: String) {
+        self.contents = contents
+    }
+
+    init(configuration: ReadConfiguration) throws {
+        guard let data = configuration.file.regularFileContents else { throw CocoaError(.fileReadCorruptFile) }
+        guard let text = String(data: data, encoding: .utf8) else { throw CocoaError(.fileReadCorruptFile) }
+        self.contents = text
+    }
+
+    // MARK: Internal
+
+    static let readableContentTypes: [UTType] = [.commaSeparatedText]
+
+    let contents: String
+
+    func fileWrapper(configuration _: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: Data(contents.utf8))
     }
 }

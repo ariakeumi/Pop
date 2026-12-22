@@ -80,7 +80,17 @@ struct ScreenshotTab: View {
 
     var body: some View {
         Form {
+            ShortcutListSection(
+                "global_shortcut_setting", actions: [
+                    .screenshotOCR,
+                    .silentScreenshotOCR,
+                    .pasteboardOCR,
+                    .showOCRWindow,
+                ]
+            )
+
             Section {
+                Toggle("settings.qr", isOn: $detectQR)
                 Toggle("auto_query_ocr_text", isOn: $autoQueryOCRText)
                 Toggle("auto_copy_ocr_text", isOn: $autoCopyOCRText)
             } header: {
@@ -108,6 +118,7 @@ struct ScreenshotTab: View {
 
     // MARK: Private
 
+    @Default(.detectQR) private var detectQR
     @Default(.autoQueryOCRText) private var autoQueryOCRText
     @Default(.autoCopyOCRText) private var autoCopyOCRText
     @Default(.showOCRMenuItems) private var showOCRMenuItems
