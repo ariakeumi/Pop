@@ -54,7 +54,7 @@ Easydict 是一款 macOS 词典和翻译应用。输入文字、选中一段文�
 
 ## 安装
 
-需要 macOS 26 或更高版本。
+需要配备 Apple 芯片的 Mac，系统版本为 macOS 26 或更高版本。
 
 ### Homebrew 安装（推荐）
 

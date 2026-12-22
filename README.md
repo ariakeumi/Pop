@@ -54,7 +54,7 @@ Compare translations from Apple Translate, translations from DeepL, and AI expla
 
 ## Installation
 
-Requires macOS 26 or later.
+Requires a Mac with Apple silicon running macOS 26 or later.
 
 ### Homebrew Installation (Recommended)
 
