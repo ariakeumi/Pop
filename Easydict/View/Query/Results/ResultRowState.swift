@@ -5,8 +5,8 @@
 //  Copyright © 2026 izual. All rights reserved.
 //
 
-import AppKit
 import Defaults
+import Foundation
 
 /// Window-local state for a service. A collapsed card can still receive streaming updates.
 @MainActor
@@ -31,7 +31,6 @@ final class ResultRowState {
     var isExpanded = false
     private(set) var wasManuallyExpanded = false
     private(set) var showReplacement = false
-    private(set) var addedToAnki = false
     let player = PronunciationPlayer()
 
     var result: QueryResult { service.result }
@@ -52,7 +51,6 @@ final class ResultRowState {
         isExpanded = false
         wasManuallyExpanded = false
         markdownOverride = nil
-        addedToAnki = false
         let actions: [ActionType] = [.autoSelectQuery, .shortcutQuery, .invokeQuery]
         showReplacement = actions.contains(result.queryModel.actionType) && EventMonitor.shared.isSelectedTextEditable
     }
@@ -122,20 +120,6 @@ final class ResultRowState {
         pronunciation = nil
     }
 
-    func addToAnki() {
-        guard !addedToAnki else { return }
-        addedToAnki = true
-        onChange?()
-        let point = NSEvent.mouseLocation
-        AnkiConnectClient.shared.addNote(with: result) { [weak self, weak result, revision] success, message in
-            if let self, result === self.result, revision == self.revision, isCurrent {
-                addedToAnki = success
-                onChange?()
-            }
-            AppToast.banner(message, kind: success ? .success : .error, near: point)
-        }
-    }
-
     func copyWhenReady() {
         synchronize()
         if let text = result.translatedText, !text.isEmpty {
@@ -151,8 +135,4 @@ final class ResultRowState {
     private weak var boundResult: QueryResult?
     private var markdownOverride: Bool?
     private var pronunciation: PronunciationPlayer?
-
-    private var isCurrent: Bool {
-        boundResult === result && service.updateResultLock.withLock { revision == result.revision }
-    }
 }

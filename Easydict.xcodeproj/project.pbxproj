@@ -144,7 +144,6 @@
 		036806582CA829F100800B76 /* SFSafeSymbols in Frameworks */ = {isa = PBXBuildFile; productRef = 036806572CA829F100800B76 /* SFSafeSymbols */; };
 		036BCD4A2BDE8A96009C893F /* WindowConfigurationKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 036BCD492BDE8A96009C893F /* WindowConfigurationKey.swift */; };
 		036D62812BCAB613002C95C7 /* BuiltInAIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 036D62802BCAB613002C95C7 /* BuiltInAIService.swift */; };
-		0370A0B12FBA0001000A0B12 /* AnkiConnectClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0370A0B02FBA0001000A0B12 /* AnkiConnectClient.swift */; };
 		03715A282E6D24F60067259C /* SystemUtility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03BBC8152E62062100CFC582 /* SystemUtility.swift */; };
 		03715A292E6D25170067259C /* ActionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03A00D872E616D56001A4D82 /* ActionManager.swift */; };
 		03715A2A2E6D253E0067259C /* FocusedElementInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03A91F142E63E1FB00896B17 /* FocusedElementInfo.swift */; };
@@ -325,7 +324,6 @@
 		0E2ADD0A9F4863CA9AF0D036 /* ResultPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15F6FD43BF810A56B92C752B /* ResultPresentation.swift */; };
 		106E33C5363F0B7F8A9B48E7 /* Language.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81295DBFC18F1EE6DACB89B9 /* Language.swift */; };
 		10BCB967DD706DD33B593892 /* PronunciationPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDBE8EACD156158544D1F6D1 /* PronunciationPlayer.swift */; };
-		11F98489481B416DA6201252 /* AnkiConnectSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71E61BD21DF447CDB6B01D74 /* AnkiConnectSettingsView.swift */; };
 		13A893BFBE2B4FD695223394 /* GitHubCopilotCatalogClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C335534370E4C3DB5E2B412 /* GitHubCopilotCatalogClient.swift */; };
 		1460E92BF8B9455E95020DA2 /* OCRStreamingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABDD6BB67A5A4D4786F78427 /* OCRStreamingTests.swift */; };
 		19A4FE3B811EB53AE619D9D1 /* LanguagePreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15DFE747208ACF944F036B5 /* LanguagePreferences.swift */; };
@@ -701,7 +699,6 @@
 		03675A2B2D7FE598004E780A /* ScreenshotOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotOverlayView.swift; sourceTree = "<group>"; };
 		036BCD492BDE8A96009C893F /* WindowConfigurationKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowConfigurationKey.swift; sourceTree = "<group>"; };
 		036D62802BCAB613002C95C7 /* BuiltInAIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuiltInAIService.swift; sourceTree = "<group>"; };
-		0370A0B02FBA0001000A0B12 /* AnkiConnectClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnkiConnectClient.swift; sourceTree = "<group>"; };
 		03779F0B2BB256A7008D3C42 /* OpenAIService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OpenAIService.swift; sourceTree = "<group>"; };
 		03779F0C2BB256A7008D3C42 /* StreamService+Prompt.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "StreamService+Prompt.swift"; sourceTree = "<group>"; };
 		03779F102BB256B5008D3C42 /* APIKey.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = APIKey.swift; sourceTree = "<group>"; };
@@ -936,7 +933,6 @@
 		6BC5FCD7944400085F6DEA41 /* OCRTranslationProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRTranslationProgress.swift; sourceTree = "<group>"; };
 		6C3F84B513D845C38F346217 /* ClaudeResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeResponse.swift; sourceTree = "<group>"; };
 		7001D8B5DE1F877E6BCE9A78 /* QueryMenuTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryMenuTextView.swift; sourceTree = "<group>"; };
-		71E61BD21DF447CDB6B01D74 /* AnkiConnectSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnkiConnectSettingsView.swift; sourceTree = "<group>"; };
 		734AF932EE49E41A94BAC2F2 /* QueryInputToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryInputToolbar.swift; sourceTree = "<group>"; };
 		761310DE697A10F1D960C618 /* QueryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryButton.swift; sourceTree = "<group>"; };
 		7AD4CBC536A238B7F9B5531D /* CodexStreamInvalidationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexStreamInvalidationTests.swift; sourceTree = "<group>"; };
@@ -1188,7 +1184,6 @@
 				E20261210000000600000002 /* SelectionTab.swift */,
 				E20261210000000300000002 /* ScreenshotTab.swift */,
 				0B6CC260EE5345A88A8DB738 /* SheetChevronRow.swift */,
-				71E61BD21DF447CDB6B01D74 /* AnkiConnectSettingsView.swift */,
 				276742042B3DC230002A2C75 /* PrivacyTab.swift */,
 				276742052B3DC230002A2C75 /* AboutTab.swift */,
 			);
@@ -1459,14 +1454,6 @@
 				036D62802BCAB613002C95C7 /* BuiltInAIService.swift */,
 			);
 			path = BuiltInAI;
-			sourceTree = "<group>";
-		};
-		0370A0B22FBA0001000A0B12 /* AnkiConnect */ = {
-			isa = PBXGroup;
-			children = (
-				0370A0B02FBA0001000A0B12 /* AnkiConnectClient.swift */,
-			);
-			path = AnkiConnect;
 			sourceTree = "<group>";
 		};
 		03714B8E2C17FCAD00BB4459 /* Constants */ = {
@@ -2461,7 +2448,6 @@
 				D37E7EC090ED1E4A5EC603F9 /* OCR */,
 				0328D0792D7D42520050B2C7 /* Screenshot */,
 				03A00D862E616D3D001A4D82 /* ActionManager */,
-				0370A0B22FBA0001000A0B12 /* AnkiConnect */,
 				A1B2C3D4E5F6000000000005 /* VocabularyNotebook */,
 				EA3B81F72B52549B004C0E8B /* Configuration */,
 				03779F122BB256B5008D3C42 /* DefaultAPIKeys */,
@@ -3626,14 +3612,12 @@
 				2746AEC12AF95138005FE0A1 /* CaiyunService.swift in Sources */,
 				03B73F7B2D9C51580051CB74 /* ChineseDetection+Poetry.swift in Sources */,
 				DC46DF802B4417B900DEAE3E /* MyConfiguration.swift in Sources */,
-				0370A0B12FBA0001000A0B12 /* AnkiConnectClient.swift in Sources */,
 				E20261210000000100000001 /* TranslationTab.swift in Sources */,
 				E20261210000000200000001 /* TranslationSheets.swift in Sources */,
 				E20261210000000600000001 /* SelectionTab.swift in Sources */,
 				E20261210000000300000001 /* ScreenshotTab.swift in Sources */,
 				E20261210000000400000001 /* ShortcutListSection.swift in Sources */,
 				CAEB481F1E2B475DBB446F8D /* SheetChevronRow.swift in Sources */,
-				11F98489481B416DA6201252 /* AnkiConnectSettingsView.swift in Sources */,
 				035FB78C2ED4E08500F3EB27 /* String+Layout.swift in Sources */,
 				0AC8A8452B6A4D97006DA5CC /* ServiceCells.swift in Sources */,
 				276742092B3DC230002A2C75 /* AboutTab.swift in Sources */,

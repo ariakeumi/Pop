@@ -81,15 +81,6 @@ struct GeneralTab: View {
                 SheetChevronRow("setting.advance.header.vocabulary_notebook", height: 240) {
                     VocabularyNotebookSettingsSheet()
                 }
-
-                SheetChevronRow {
-                    SheetChevronTextLabel(
-                        titleKey: "setting.advance.header.anki_connect",
-                        trailingKey: enableAnkiConnect ? "setting.sheet.enabled" : "setting.sheet.disabled"
-                    )
-                } content: {
-                    AnkiConnectSettingsView()
-                }
             } header: {
                 Text("setting.general.other.header")
             }
@@ -104,7 +95,6 @@ struct GeneralTab: View {
     @Default(.appearanceType) private var appearanceType
     @Default(.fontSizeOptionIndex) private var fontSizeOptionIndex
     @Default(.enableQueryRecords) private var enableQueryRecords
-    @Default(.enableAnkiConnect) private var enableAnkiConnect
 
     private var fontSizeSlider: some View {
         let bindingFontSize = Binding<Double>(

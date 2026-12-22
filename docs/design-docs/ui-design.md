@@ -55,7 +55,7 @@ Easydict 长期按功能增量演进，曾出现顶层入口膨胀、装饰性�
   - *窗口管理*：由 SwiftUI 管理窗口尺寸，视图接入窗口时隐藏标题文字和标题栏分隔线，保留系统窗口按钮。原生侧栏首行与详情标题垂直居中对齐，侧栏背景和分隔线延伸至窗口顶部。窗口缩放与尺寸恢复遵循系统行为，切换 Tab 时保持布局稳定。
 - **共享原语**：
   - `SettingRowLabel`、`SheetChevronTextLabel`、`SheetChevronRow`、`ModalSheetContainer`（`Easydict/View/SettingView/Tabs/TabView/SheetChevronRow.swift`）：统一整行点击、顶部标题、底部右下角突出 `Done` 按钮、键盘触发、`Esc` 关闭与 `locale` 透传。
-  - 自带标题和完成按钮的独立配置页（如 `AnkiConnectSettingsView`）直接由 `SheetChevronRow` 承载，不重复包裹 `ModalSheetContainer`，也不嵌套在其他 Sheet 内部。
+  - 自带标题和完成按钮的独立配置页直接由 `SheetChevronRow` 承载，不重复包裹 `ModalSheetContainer`，也不嵌套在其他 Sheet 内部。
   - `ShortcutRows` / `ShortcutListSection`（`Easydict/Feature/Shortcut/View/ShortcutListSection.swift`）：在既有 `Section` 内嵌快捷键行时使用 `ShortcutRows`，需要独立分组时才在 `Form` 顶层使用 `ShortcutListSection`。
 - **翻译服务页留白**：`ServiceTab` 外层采用 `.padding(.leading, 20)`，右侧由分组表单提供边距，左侧栏 `.padding(.vertical, 20)` 以对齐右侧详情 `Form`。所有翻译入口共用同一份服务列表，服务页不显示窗口选择器。
 - **收藏与历史记录显隐**：由 `enableQueryRecords` 显式控制；关闭时隐藏通用页查看入口与查词窗口标题栏「添加到收藏」，并停止新增历史及异步译文回填（见 `Easydict/View/SettingView/Tabs/TabView/GeneralTab.swift`）。

@@ -31,7 +31,6 @@ final class ResultCardModel: Identifiable {
     private(set) var contentHeight: CGFloat = 0
     private(set) var playing: Bool
     private(set) var busy = false
-    private(set) var addedToAnki = false
     private(set) var warning = false
     private(set) var canStop = false
     private(set) var canRetry = false
@@ -47,7 +46,6 @@ final class ResultCardModel: Identifiable {
         let streaming = row.service.isStream()
         let kind = result.error?.type
         busy = result.isLoading
-        addedToAnki = row.addedToAnki
         warning = !busy && !result.isCombinedOCRFailure && !result.hasTranslatedResult &&
             (kind == .unsupportedLanguage || kind == .unsupportedQueryType || (kind == .noResult && !streaming))
         canStop = streaming &&

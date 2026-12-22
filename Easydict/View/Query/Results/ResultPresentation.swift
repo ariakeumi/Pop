@@ -21,8 +21,6 @@ struct ResultPresentation {
         self.canPlay = translation?.isEmpty == false
         self.canCopy = canPlay
         self.hasMarkdownToggle = streaming || (math && canPlay)
-        self.hasAnki = MyConfiguration.shared.enableAnkiConnect && result.dictionaryEntry != nil
-            && AnkiTemplateRenderer.hasNoteContent(result)
         let showHeadword = (result.dictionaryEntry != nil || result.isDictionaryDefinition) && !result.queryText.isEmpty
             && result.queryFromLanguage.isShortWord(result.queryText)
         let partial = result.isCombinedOCRFailure && canPlay
@@ -60,5 +58,4 @@ struct ResultPresentation {
     let canPlay: Bool
     let canCopy: Bool
     let hasMarkdownToggle: Bool
-    let hasAnki: Bool
 }

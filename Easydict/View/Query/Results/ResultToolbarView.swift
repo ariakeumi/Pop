@@ -38,12 +38,6 @@ struct ResultToolbarView: View {
                 .disabled(!display.canPlay)
             }
             Spacer()
-            if display.hasAnki {
-                QueryAction(.plusRectangleOnRectangle, "anki.connect.add_button") {
-                    row.addToAnki()
-                }
-                .disabled(card.addedToAnki)
-            }
             if display.hasMarkdownToggle {
                 QueryAction(.docRichtext, row.markdown ? "markdown.toggle.tooltip.on" : "markdown.toggle.tooltip.off") {
                     row.toggleMarkdown()

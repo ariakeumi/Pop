@@ -170,15 +170,7 @@ struct DiagnosticSettings: Encodable {
     }
 
     struct Integrations: Encodable {
-        let enableAnkiConnect = Defaults[.enableAnkiConnect]
         let enableVocabularyNotebook = Defaults[.enableVocabularyNotebook]
-        let ankiEndpointConfigured = !Defaults[.ankiConnectEndpoint].isEmpty
-        let ankiDeckConfigured = !Defaults[.ankiConnectDeck].isEmpty
-        let ankiFrontFieldConfigured = !Defaults[.ankiConnectFrontField].isEmpty
-        let ankiBackFieldConfigured = !Defaults[.ankiConnectBackField].isEmpty
-        let ankiModelConfigured = !Defaults[.ankiConnectModel].isEmpty
-        let ankiModelFieldCount = Defaults[.ankiConnectModelFields].count
-        let ankiMappingCount = Defaults[.ankiConnectFieldMappings].count
         let vocabularyDirectoryConfigured = !Defaults[.vocabularyNotebookDirectory].isEmpty
     }
 
