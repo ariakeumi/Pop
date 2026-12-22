@@ -183,7 +183,7 @@ struct ServiceTabAdditionTests {
         #expect(recorder.windowTypes.isEmpty)
 
         // Remove disabled Bing; enabled order [youdao, deepL] stays unchanged.
-        viewModel.selectItems([.service(ServiceType.bing.rawValue)])
+        viewModel.selectItems([ServiceType.bing.rawValue])
         viewModel.removeSelectedServices()
         #expect(recorder.windowTypes.isEmpty)
         #expect(viewModel.serviceItems.map(\.id) == [ServiceType.youdao.rawValue, ServiceType.deepL.rawValue])

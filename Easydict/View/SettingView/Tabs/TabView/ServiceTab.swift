@@ -22,19 +22,11 @@ struct ServiceTab: View {
             VStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
                     VStack(spacing: 0) {
-                        WindowConfigurationRow(
-                            isSelected: viewModel.selectedItems.contains(.windowConfiguration)
-                        ) {
-                            viewModel.selectItems([.windowConfiguration])
-                        }
-
-                        Divider()
-
                         List(
                             selection: Binding(
-                                get: { serviceSelection },
+                                get: { viewModel.selectedItems },
                                 set: { newSelection in
-                                    guard newSelection != serviceSelection else { return }
+                                    guard newSelection != viewModel.selectedItems else { return }
                                     viewModel.scheduleSelectionUpdate(newSelection)
                                 }
                             )
@@ -71,20 +63,6 @@ struct ServiceTab: View {
     private let serviceHasUpdatedNotification = NotificationCenter.default
         .publisher(for: .serviceHasUpdated)
         .receive(on: DispatchQueue.main)
-
-    private var serviceSelection: Set<ServiceTabSelection> {
-        viewModel.selectedItems.filter {
-            if case .service = $0 { return true }
-            return false
-        }
-    }
-}
-
-// MARK: - ServiceTabSelection
-
-enum ServiceTabSelection: Hashable {
-    case windowConfiguration
-    case service(String)
 }
 
 // MARK: - ServiceTabViewModel
@@ -97,6 +75,7 @@ class ServiceTabViewModel: ObservableObject {
         self.windowType = windowType
         self.serviceItems = Self.loadServiceItems(windowType)
         self.availableServiceItems = Self.loadAvailableServiceItems(windowType)
+        setSelection([])
     }
 
     // MARK: Internal
@@ -109,9 +88,7 @@ class ServiceTabViewModel: ObservableObject {
 
     let windowType: QueryWindowType
 
-    @Published private(set) var selectedItems: Set<ServiceTabSelection> = [
-        .windowConfiguration,
-    ]
+    @Published private(set) var selectedItems: Set<String> = []
 
     var canRemoveSelectedServices: Bool {
         let selectedCount = selectedServiceItems.count
@@ -122,13 +99,7 @@ class ServiceTabViewModel: ObservableObject {
         serviceItems = Self.loadServiceItems(windowType)
         availableServiceItems = Self.loadAvailableServiceItems(windowType)
 
-        let availableSelections = Set(
-            serviceItems.map { ServiceTabSelection.service($0.id) }
-        )
-        let validSelections = selectedItems.filter {
-            $0 == .windowConfiguration || availableSelections.contains($0)
-        }
-        setSelection(Set(validSelections), preferred: selectedItem)
+        setSelection(selectedItems.intersection(serviceItems.map(\.id)), preferred: selectedItem)
     }
 
     func moveServices(fromOffsets: IndexSet, toOffset: Int) {
@@ -166,7 +137,7 @@ class ServiceTabViewModel: ObservableObject {
         }
 
         guard let selectedTypeId = addedTypeIds.last else { return }
-        setSelection([.service(selectedTypeId)])
+        setSelection([selectedTypeId])
         let enabledTypeIds = Set(LocalStorage.shared().enabledServiceTypeIDs(windowType))
         if addedTypeIds.contains(where: { enabledTypeIds.contains($0) }) {
             NotificationCenter.default.postServiceUpdateNotification(windowType: windowType)
@@ -189,7 +160,6 @@ class ServiceTabViewModel: ObservableObject {
             windowType: windowType
         )
 
-        setSelection([.windowConfiguration])
         postServiceUpdateNotificationIfEnabledServicesChanged(
             from: previousEnabledTypeIds,
             windowType: windowType
@@ -198,23 +168,13 @@ class ServiceTabViewModel: ObservableObject {
         updateServices()
     }
 
-    func selectItems(_ items: Set<ServiceTabSelection>) {
+    func selectItems(_ items: Set<String>) {
         let addedItems = items.subtracting(selectedItems)
-        var selection = items
-
-        if addedItems.contains(.windowConfiguration) {
-            selection = [.windowConfiguration]
-        } else {
-            selection.remove(.windowConfiguration)
-        }
-
-        let preferredItem = orderedSelection(in: addedItems)
-            ?? selectedItem
-        setSelection(selection, preferred: preferredItem)
+        setSelection(items, preferred: orderedSelection(in: addedItems) ?? selectedItem)
     }
 
     /// Defers selection changes until the current SwiftUI update has completed.
-    func scheduleSelectionUpdate(_ items: Set<ServiceTabSelection>) {
+    func scheduleSelectionUpdate(_ items: Set<String>) {
         selectionUpdateGeneration += 1
         let generation = selectionUpdateGeneration
         DispatchQueue.main.async { [weak self] in
@@ -248,12 +208,12 @@ class ServiceTabViewModel: ObservableObject {
 
     // MARK: Private
 
-    private var selectedItem: ServiceTabSelection? = .windowConfiguration
+    private var selectedItem: String?
     private var selectionUpdateGeneration = 0
 
     private var selectedServiceItems: [ServiceListItem] {
         serviceItems.filter {
-            selectedItems.contains(.service($0.id))
+            selectedItems.contains($0.id)
         }
     }
 
@@ -302,7 +262,7 @@ class ServiceTabViewModel: ObservableObject {
     }
 
     private func updateSelectedService() {
-        guard case let .service(serviceID) = selectedItem else {
+        guard let serviceID = selectedItem else {
             selectedService = nil
             return
         }
@@ -313,26 +273,20 @@ class ServiceTabViewModel: ObservableObject {
         selectedService = LocalStorage.shared().service(serviceID, windowType: windowType)
     }
 
-    private func orderedSelection(
-        in selections: Set<ServiceTabSelection>
-    )
-        -> ServiceTabSelection? {
-        if selections.contains(.windowConfiguration) {
-            return .windowConfiguration
-        }
-        return serviceItems.reversed().lazy
-            .map { ServiceTabSelection.service($0.id) }
+    private func orderedSelection(in selections: Set<String>) -> String? {
+        serviceItems.reversed().lazy.map(\.id)
             .first { selections.contains($0) }
     }
 
     private func setSelection(
-        _ selection: Set<ServiceTabSelection>,
-        preferred: ServiceTabSelection? = nil
+        _ selection: Set<String>,
+        preferred: String? = nil
     ) {
         selectionUpdateGeneration += 1
-        let selection = selection.isEmpty
-            ? Set([ServiceTabSelection.windowConfiguration])
-            : selection
+        var selection = selection
+        if selection.isEmpty, let first = serviceItems.first {
+            selection.insert(first.id)
+        }
         selectedItems = selection
         selectedItem = preferred.flatMap {
             selection.contains($0) ? $0 : nil
@@ -369,54 +323,6 @@ struct ServiceListItem: Identifiable {
     let createsNewInstance: Bool
 }
 
-// MARK: - WindowConfigurationRow
-
-private struct WindowConfigurationRow: View {
-    // MARK: Internal
-
-    let isSelected: Bool
-    let action: () -> ()
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                Image(systemSymbol: .macwindow)
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(isSelected ? Color.accentColor : .secondary)
-                    .frame(width: 22, height: 22)
-
-                Text("setting.service.window_configuration")
-                    .lineLimit(1)
-                    .foregroundStyle(.primary)
-
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 7)
-            .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(backgroundColor)
-            )
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .padding(6)
-        .onHover { isHovering = $0 }
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    // MARK: Private
-
-    @State private var isHovering = false
-
-    private var backgroundColor: Color {
-        if isSelected {
-            return Color.accentColor.opacity(0.14)
-        }
-        return isHovering ? Color.primary.opacity(0.05) : .clear
-    }
-}
-
 // MARK: - ServiceDetailView
 
 private struct ServiceDetailView: View {
@@ -441,13 +347,6 @@ private struct ServiceDetailView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-            } else {
-                Form {
-                    Section {
-                        WindowConfigurationView(windowType: viewModel.windowType)
-                    }
-                }
-                .formStyle(.grouped)
             }
         }
     }

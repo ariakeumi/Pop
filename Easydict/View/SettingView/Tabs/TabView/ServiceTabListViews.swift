@@ -18,8 +18,8 @@ struct ServiceItems: View {
 
     var body: some View {
         ForEach(viewModel.serviceItems) { item in
-            ServiceItemView(item: item, isSelected: viewModel.selectedItems.contains(.service(item.id)))
-                .tag(ServiceTabSelection.service(item.id))
+            ServiceItemView(item: item, isSelected: viewModel.selectedItems.contains(item.id))
+                .tag(item.id)
         }
         .onMove { source, destination in
             viewModel.moveServices(fromOffsets: source, toOffset: destination)
