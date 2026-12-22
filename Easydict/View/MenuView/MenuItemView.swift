@@ -63,7 +63,7 @@ struct MenuItemView: View {
 
     // MARK: Private
 
-    @Environment(\.openSettings) private var openSettings
+    @Environment(\.openWindow) private var openWindow
     @Environment(\.openURL) private var openURL
 
     private let currentVersion =
@@ -121,7 +121,7 @@ struct MenuItemView: View {
         Button("Settings...") {
             logInfo("Open App Settings")
             NSApplication.shared.activateApp()
-            openSettings()
+            openWindow(id: AppConstants.settingsWindowID)
         }
     }
 

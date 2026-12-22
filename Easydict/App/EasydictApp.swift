@@ -73,7 +73,7 @@ struct EasydictApp: App {
                         )
                     ) { _ in
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                            openSettings()
+                            openWindow(id: AppConstants.settingsWindowID)
                         }
                     }
             } icon: {
@@ -89,12 +89,13 @@ struct EasydictApp: App {
             EasydictMainMenu() // main menu
         }
 
-        Settings {
+        Window("open_app_settings", id: AppConstants.settingsWindowID) {
             SettingView()
                 .environmentObject(languageState)
                 .environment(\.locale, .init(identifier: I18nHelper.shared.localizeCode))
         }
-        .windowStyle(.hiddenTitleBar)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
     }
 
     // MARK: Private
@@ -123,7 +124,7 @@ struct EasydictApp: App {
             },
     ]
 
-    @Environment(\.openSettings) private var openSettings
+    @Environment(\.openWindow) private var openWindow
 
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
 

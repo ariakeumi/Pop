@@ -65,6 +65,14 @@ enum SettingTab: String, CaseIterable, Identifiable {
         }
     }
 
+    var sidebarTitleKey: LocalizedStringKey {
+        switch self {
+        case .window: "setting.advance.window_management.header"
+        case .speech: "setting.translation.speech.header"
+        default: titleKey
+        }
+    }
+
     var icon: SFSymbol {
         switch self {
         case .general:
@@ -105,7 +113,7 @@ struct SettingView: View {
     // MARK: Internal
 
     var body: some View {
-        HStack(spacing: 0) {
+        NavigationSplitView {
             List(selection: sidebarSelection) {
                 Section("setting.tab.translation") {
                     rows([.translation, .service, .window, .speech, .selection])
@@ -120,34 +128,14 @@ struct SettingView: View {
                     rows([.general, .shortcuts, .transfer, .privacy, .about])
                 }
             }
-            .listStyle(.sidebar)
-            .contentMargins(.top, Self.topInset, for: .scrollContent)
-            .scrollContentBackground(.hidden)
-            .frame(width: 200)
-            .background(.regularMaterial, ignoresSafeAreaEdges: .top)
-
-            Divider()
-                .ignoresSafeArea(edges: .top)
-
-            VStack(alignment: .leading, spacing: 0) {
-                Text(selection.titleKey)
-                    .font(.title2.bold())
-                    .frame(minHeight: Self.rowHeight)
-                    .padding(.horizontal, 20)
-                    .padding(.top, Self.topInset)
-
-                detail
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
+        } detail: {
+            detail
+                .navigationTitle(selection.titleKey)
         }
         .frame(minWidth: 800, idealWidth: 960, minHeight: 540, idealHeight: 720)
-        .background(SettingsTitleBar())
     }
 
     // MARK: Private
-
-    private static let topInset: CGFloat = 10
-    private static let rowHeight: CGFloat = 32
 
     @Default(.enableQueryRecords) private var records
     @Default(.settingsSelectedTab) private var settingsSelectedTab
@@ -205,37 +193,8 @@ struct SettingView: View {
 
     private func rows(_ tabs: [SettingTab]) -> some View {
         ForEach(tabs) { tab in
-            Label(tab.titleKey, systemSymbol: tab.icon)
-                .frame(minHeight: 26)
+            Label(tab.sidebarTitleKey, systemSymbol: tab.icon)
                 .tag(tab)
-        }
-    }
-}
-
-// MARK: - SettingsTitleBar
-
-// Settings can retain its standard title bar despite the scene's hiddenTitleBar style.
-private struct SettingsTitleBar: NSViewRepresentable {
-    // MARK: Internal
-
-    func makeNSView(context _: Context) -> NSView {
-        TitleBarView()
-    }
-
-    func updateNSView(_: NSView, context _: Context) {}
-
-    // MARK: Private
-
-    private final class TitleBarView: NSView {
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            guard let window else { return }
-            DispatchQueue.main.async { [weak self, weak window] in
-                guard let window, self?.window === window else { return }
-                window.titleVisibility = .hidden
-                window.titlebarAppearsTransparent = true
-                window.titlebarSeparatorStyle = .none
-            }
         }
     }
 }

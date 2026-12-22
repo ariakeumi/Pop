@@ -51,20 +51,20 @@ Easydict 长期按功能增量演进，曾出现顶层入口膨胀、装饰性�
 
 设置窗口是上述通用原则的主要承载面，当前参考实现如下（具体数值与模块清单随产品演进调整，但须遵守上方原则）：
 
-- **顶层导航与窗口尺寸**：左侧 200pt 导航栏包含 8 项（`通用`、`快捷键`、`OCR 服务`、`翻译服务`、`翻译`、`划词`、`截图`、`关于`），其中「翻译服务」使用 `.briefcase` 图标、「翻译」使用 `.translate`、「关于」使用 `.infoBubble` 图标；设置窗口由 SwiftUI 的 `Settings` 场景管理。内容最小尺寸为 800 × 540pt，理想尺寸为 960 × 720pt。
-  - *窗口管理*：由 SwiftUI 管理窗口尺寸，视图接入窗口时隐藏标题文字和标题栏分隔线，保留系统窗口按钮。原生侧栏首行与详情标题垂直居中对齐，侧栏背景和分隔线延伸至窗口顶部。窗口缩放与尺寸恢复遵循系统行为，切换 Tab 时保持布局稳定。
+- **顶层导航与窗口尺寸**：SwiftUI 的单实例 `Window` 场景使用 `NavigationSplitView`，侧栏由 `List` 按翻译、OCR、通用分组，详情使用 `navigationTitle` 显示当前页面标题。内容最小尺寸为 800 × 540pt，理想尺寸为 960 × 720pt。
+  - *窗口管理*：系统管理侧栏宽度、背景、折叠按钮、分隔线、标题栏及窗口按钮位置。窗口缩放与尺寸恢复遵循系统行为。
 - **共享原语**：
   - `SettingRowLabel`、`SheetChevronTextLabel`、`SheetChevronRow`、`ModalSheetContainer`（`Easydict/View/SettingView/Tabs/TabView/SheetChevronRow.swift`）：统一整行点击、顶部标题、底部右下角突出 `Done` 按钮、键盘触发、`Esc` 关闭与 `locale` 透传。
   - 自带标题和完成按钮的独立配置页直接由 `SheetChevronRow` 承载，不重复包裹 `ModalSheetContainer`，也不嵌套在其他 Sheet 内部。
   - `ShortcutRows` / `ShortcutListSection`（`Easydict/Feature/Shortcut/View/ShortcutListSection.swift`）：在既有 `Section` 内嵌快捷键行时使用 `ShortcutRows`，需要独立分组时才在 `Form` 顶层使用 `ShortcutListSection`。
 - **翻译服务页留白**：`ServiceTab` 外层采用 `.padding(.leading, 20)`，右侧由分组表单提供边距，左侧栏 `.padding(.vertical, 20)` 以对齐右侧详情 `Form`。所有翻译入口共用同一份服务列表，服务页不显示窗口选择器。
-- **收藏与历史记录显隐**：由 `enableQueryRecords` 显式控制；关闭时隐藏通用页查看入口与查词窗口标题栏「添加到收藏」，并停止新增历史及异步译文回填（见 `Easydict/View/SettingView/Tabs/TabView/GeneralTab.swift`）。
+- **收藏与历史记录显隐**：由 `enableQueryRecords` 显式控制；关闭时隐藏侧栏中的收藏和历史入口以及查词窗口标题栏的「添加到收藏」，并停止新增历史及异步译文回填（见 `Easydict/View/SettingView/Tabs/TabView/GeneralTab.swift`）。
 
 ## 跨界面工程护栏与验收
 
 1. **明确 `Form` 与 `Section` 所有权，禁止嵌套 `Section`**：在 macOS 分组 `Form` 中嵌套 `Section` 会破坏视觉层次与排版。由外层容器统一拥有 `Form`（如 `ServiceDetailView`），子视图仅按需提供行或顶层分组。
 2. **跨弹窗/面板边界透传应用内语言（`locale`）**：SwiftUI `.sheet(...)` 在应用内语言与系统语言不一致时可能丢失环境 `locale`。统一复用透传 `.environment(\.locale, locale)` 的封装，并在非系统语言下核对标题、按钮和系统控件。
-3. **系统版本兼容边界**：最低支持 macOS 26，翻译面板使用原生 Liquid Glass，SwiftUI 状态监听使用零参数或双参数 `.onChange(of:)`。macOS 27+ API 仍需 `#available` 守卫，保留设置窗口在 macOS 27 移除 `.fullSizeContentView` 的处理。
+3. **系统版本兼容边界**：最低支持 macOS 26，翻译面板使用原生 Liquid Glass，SwiftUI 状态监听使用零参数或双参数 `.onChange(of:)`。macOS 27+ API 仍需 `#available` 守卫。
 4. **实机视觉与状态切换验收**：涉及用户可见布局、窗口尺寸、留白对齐或动态显隐的改动，须按 [`build-and-test.md`](../agents/build-and-test.md#界面验证与截图) 使用 Debug 实机截图验收，重点核对：
    - 首屏与关键状态无底部裁切，自定义分栏与系统表单左右/顶边对齐。
    - 弹窗支持键盘打开、`Esc` 关闭、主操作按钮可达，且应用内语言一致。

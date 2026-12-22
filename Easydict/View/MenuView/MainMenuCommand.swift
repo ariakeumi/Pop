@@ -15,6 +15,13 @@ struct EasydictMainMenu: Commands {
         // Shortcuts
         MainMenuShortcutCommand()
 
+        CommandGroup(replacing: .appSettings) {
+            Button("Settings...") {
+                openWindow(id: AppConstants.settingsWindowID)
+            }
+            .keyboardShortcut(",", modifiers: .command)
+        }
+
         // Override Help
         CommandGroup(replacing: .help) {
             Button("menu_feedback") {

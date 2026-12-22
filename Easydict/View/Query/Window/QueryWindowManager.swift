@@ -199,7 +199,7 @@ final class QueryWindowManager {
     private var activationObserver: NSObjectProtocol?
 
     private var settingsWindow: NSWindow? {
-        NSApp.windows.first { $0.identifier?.rawValue == "com_apple_SwiftUI_Settings_window" && $0.isVisible }
+        NSApp.windows.first { $0.identifier?.rawValue == AppConstants.settingsWindowID && $0.isVisible }
     }
 
     private func translationWindow() -> QueryWindow {

@@ -16,6 +16,7 @@ import Foundation
 enum AppConstants {
     // MARK: - App
 
+    static let settingsWindowID = "settings"
     static let bundleID = "com.izual.Easydict"
     static let debugBundleID = "com.izual.Easydict-debug"
 
