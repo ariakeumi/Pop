@@ -51,6 +51,17 @@ final class QueryWindow: NSPanel, NSWindowDelegate {
 
     override func animationResizeTime(_ newFrame: NSRect) -> TimeInterval { 0.2 }
 
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        guard isKeyWindow,
+              event.modifierFlags.intersection([.command, .shift, .option, .control, .function]) == .command,
+              event.charactersIgnoringModifiers?.lowercased() == "w"
+        else {
+            return super.performKeyEquivalent(with: event)
+        }
+        QueryWindowManager.shared.close(self)
+        return true
+    }
+
     func windowDidResignKey(_ notification: Notification) {
         QueryWindowManager.shared.dismissIfUnpinned(self)
     }
