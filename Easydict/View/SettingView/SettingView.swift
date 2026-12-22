@@ -83,19 +83,25 @@ struct SettingView: View {
             List(SettingTab.allCases, selection: sidebarSelection) { tab in
                 Label(tab.titleKey, systemSymbol: tab.icon)
                     .labelStyle(.titleAndIcon)
-                    .padding(.vertical, 4)
+                    .frame(minHeight: Self.rowHeight)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8))
                     .tag(tab)
             }
             .listStyle(.sidebar)
+            .contentMargins(.top, Self.topInset, for: .scrollContent)
+            .scrollContentBackground(.hidden)
             .frame(width: 200)
+            .background(.regularMaterial, ignoresSafeAreaEdges: .top)
 
             Divider()
+                .ignoresSafeArea(edges: .top)
 
             VStack(alignment: .leading, spacing: 0) {
                 Text(selection.titleKey)
                     .font(.title2.bold())
+                    .frame(minHeight: Self.rowHeight)
                     .padding(.horizontal, 20)
-                    .padding(.top, 16)
+                    .padding(.top, Self.topInset)
 
                 detail
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -116,6 +122,9 @@ struct SettingView: View {
     }
 
     // MARK: Private
+
+    private static let topInset: CGFloat = 10
+    private static let rowHeight: CGFloat = 32
 
     @State private var selection = SettingTab(rawValue: Defaults[.settingsSelectedTab]) ?? .general
 

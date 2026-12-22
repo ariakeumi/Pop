@@ -101,6 +101,7 @@ struct EasydictApp: App {
                 .environmentObject(languageState)
                 .environment(\.locale, .init(identifier: I18nHelper.shared.localizeCode))
         }
+        .windowStyle(.hiddenTitleBar)
     }
 
     // MARK: Private

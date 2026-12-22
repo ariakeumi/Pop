@@ -52,7 +52,7 @@ Easydict 长期按功能增量演进，曾出现顶层入口膨胀、装饰性�
 设置窗口是上述通用原则的主要承载面，当前参考实现如下（具体数值与模块清单随产品演进调整，但须遵守上方原则）：
 
 - **顶层导航与窗口尺寸**：左侧 200pt 导航栏包含 8 项（`通用`、`快捷键`、`OCR 服务`、`翻译服务`、`翻译`、`划词`、`截图`、`关于`），其中「翻译服务」使用 `.briefcase` 图标、「翻译」在 `macOS 14.4+` 使用 `.translate` 并在低版本回退为 `.characterBubble`、「关于」使用 `.infoBubble` 图标；设置窗口由 SwiftUI 的 `Settings` 场景管理。内容最小尺寸为 800 × 540pt，理想尺寸为 960 × 720pt。
-  - *窗口管理*：使用系统标题栏和原生侧栏样式，窗口缩放与尺寸恢复遵循系统行为。切换 Tab 时保持布局稳定。
+  - *窗口管理*：通过 SwiftUI 隐藏窗口标题，保留系统窗口按钮。原生侧栏首行与详情标题垂直居中对齐，侧栏背景和分隔线延伸至窗口顶部。窗口缩放与尺寸恢复遵循系统行为，切换 Tab 时保持布局稳定。
 - **共享原语**：
   - `SettingRowLabel`、`SheetChevronTextLabel`、`SheetChevronRow`、`ModalSheetContainer`（`Easydict/View/SettingView/Tabs/TabView/SheetChevronRow.swift`）：统一整行点击、顶部标题、底部右下角突出 `Done` 按钮、键盘触发、`Esc` 关闭与 `locale` 透传。
   - 自带标题和完成按钮的独立配置页（如 `AnkiConnectSettingsView`）直接由 `SheetChevronRow` 承载，不重复包裹 `ModalSheetContainer`，也不嵌套在其他 Sheet 内部。
