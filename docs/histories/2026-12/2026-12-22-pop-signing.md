@@ -10,7 +10,7 @@
 ### 关键决策与变更
 
 - 原安装包采用临时签名，沿用 Easydict 标识。系统日志显示原开发者证书要求不匹配，录屏检查返回 Unknown。
-- Release 使用 `local.umi.Pop` 和登录钥匙串中的 `Pop Local Code Signing` 自签名代码签名身份。Debug 保持独立。
+- Release 使用 `ariakeumi.pop` 和登录钥匙串中的 `Pop Local Code Signing` 自签名代码签名身份。Debug 保持独立。
 - URL 类型名称跟随构建标识，保留原 URL scheme 以兼容已有调用。
 - 本地构建不要追加 `CODE_SIGN_IDENTITY=-`。其他机器需自行配置代码签名身份，证书和私钥不入库。
 
