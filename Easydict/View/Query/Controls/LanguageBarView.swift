@@ -38,8 +38,8 @@ struct LanguageBarView: View {
         }
         .lineLimit(1)
         .padding(.horizontal, 9)
-        .frame(maxWidth: 244, minHeight: 32)
-        .background(.primary.opacity(0.06), in: Capsule())
+        .buttonStyle(.plain)
+        .font(.system(size: 13, weight: .medium))
     }
 
     // MARK: Private
@@ -72,6 +72,7 @@ struct LanguageBarView: View {
             Text(verbatim: "\(actual.flagEmoji) \(name(actual, target: target))")
                 .truncationMode(.tail)
         }
+        .frame(maxWidth: .infinity)
         .menuIndicator(.visible)
         .menuStyle(.borderlessButton)
         .help(name(selected, target: target))

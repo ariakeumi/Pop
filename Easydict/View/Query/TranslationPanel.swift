@@ -25,7 +25,8 @@ final class QueryPanelModel {
 
     // MARK: Internal
 
-    static let barHeight: CGFloat = 48
+    static let barHeight: CGFloat = 40
+    static let languageHeight: CGFloat = 32
     static let inset: CGFloat = 10
     static let spacing: CGFloat = 8
     static let innerPadding: CGFloat = 4
@@ -46,10 +47,11 @@ final class QueryPanelModel {
     private(set) var locale = Locale.current
 
     var measuredHeight: CGFloat {
-        let count = cards.count + (showsInput ? 1 : 0)
+        let count = cards.count + (showsInput ? 1 : 0) + (showsLanguages ? 1 : 0)
         let gaps = CGFloat(max(0, count - 1)) * Self.spacing
         let editor = showsInput ? inputHeight + 2 * Self.innerPadding : 0
-        return Self.barHeight + editor + gaps + cards.reduce(Self.inset) { $0 + $1.height }
+        let languageRow = showsLanguages ? Self.languageHeight : 0
+        return Self.barHeight + editor + languageRow + gaps + cards.reduce(Self.inset) { $0 + $1.height }
     }
 
     func updateShortcuts() {
@@ -135,6 +137,11 @@ struct TranslationPanel: View {
                         .padding(QueryPanelModel.innerPadding)
                         .querySurface()
                     }
+                    if panel.showsLanguages {
+                        LanguageBarView(panel: panel)
+                            .frame(height: QueryPanelModel.languageHeight)
+                            .querySurface()
+                    }
                     ForEach(panel.cards) { card in
                         ResultCardView(card: card, panel: panel)
                             .querySurface()
@@ -173,11 +180,10 @@ private struct QuerySurface: ViewModifier {
     // MARK: Internal
 
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 15, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
         content
             .frame(maxWidth: .infinity)
-            .background(scheme == .dark ? Color.black.opacity(0.24) : Color.white, in: shape)
-            .overlay(shape.strokeBorder(.primary.opacity(0.06), lineWidth: 0.5).allowsHitTesting(false))
+            .background(scheme == .dark ? Color(white: 0.19) : Color(white: 0.93), in: shape)
     }
 
     // MARK: Private

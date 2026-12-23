@@ -37,10 +37,6 @@ struct QueryTitleBar: View {
             .help(tooltip(panel.isPinned ? "unpin" : "pin", panel.shortcuts.pin))
             .accessibilityLabel(Text(panel.isPinned ? "unpin" : "pin"))
             Spacer(minLength: 0)
-            if panel.showsLanguages {
-                LanguageBarView(panel: panel)
-                Spacer(minLength: 0)
-            }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) { actions }.labelStyle(.iconOnly).fixedSize()
                 Menu {
