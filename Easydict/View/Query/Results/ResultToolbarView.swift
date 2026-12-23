@@ -26,29 +26,32 @@ struct ResultToolbarView: View {
                 row.result.translatedText?.copyAndShowToast(true)
             }
             .disabled(!display.canCopy)
+            Spacer()
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 7)
+        .frame(height: Self.height)
+        .contentShape(Rectangle())
+        .contextMenu {
             if let link = row.service.wordLink(row.result.queryModel), !link.isEmpty {
-                QueryAction(.link, "open_web_link") { OpenLinkButton.open(link, in: panel.window) }
+                Button("open_web_link") { OpenLinkButton.open(link, in: panel.window) }
             }
             if row.showReplacement {
-                QueryAction(.arrowForwardSquare, "replace_text") {
+                Button("replace_text") {
                     guard let text = row.result.translatedText, !text.isEmpty else { return }
                     panel.window?.replaceSelectedText(text)
                     row.onReplace?()
                 }
                 .disabled(!display.canPlay)
             }
-            Spacer()
             if display.hasMarkdownToggle {
-                QueryAction(.docRichtext, row.markdown ? "markdown.toggle.tooltip.on" : "markdown.toggle.tooltip.off") {
+                Button(LocalizedStringKey(row
+                        .markdown ? "markdown.toggle.tooltip.on" : "markdown.toggle.tooltip.off")) {
                     row.toggleMarkdown()
                 }
-                .opacity(row.markdown ? 1 : 0.45)
                 .disabled(!display.canPlay)
             }
         }
-        .buttonStyle(.plain)
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 7)
-        .frame(height: Self.height)
     }
 }

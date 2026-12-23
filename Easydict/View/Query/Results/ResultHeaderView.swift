@@ -58,9 +58,6 @@ struct ResultHeaderView: View {
         .padding(.trailing, 8)
         .frame(height: Self.height)
         .background(Color.clear.contentShape(Rectangle()).onTapGesture { card.row.toggle() })
-        .overlay(alignment: .bottom) {
-            if card.presentation != nil { Divider().padding(.horizontal, 12) }
-        }
     }
 
     // MARK: Private
