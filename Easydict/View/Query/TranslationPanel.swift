@@ -112,14 +112,11 @@ final class QueryPanelModel {
 // MARK: - TranslationPanel
 
 struct TranslationPanel: View {
-    // MARK: Internal
-
     static let cornerRadius: CGFloat = 24
 
     let panel: QueryPanelModel
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
         VStack(spacing: 0) {
             QueryTitleBar(panel: panel)
                 .frame(height: QueryPanelModel.barHeight)
@@ -153,18 +150,9 @@ struct TranslationPanel: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background {
-            if scheme == .light {
-                shape.fill(.white.opacity(0.96)).allowsHitTesting(false)
-            }
-        }
-        .glassEffect(.regular, in: shape)
+        .glassEffect(.regular, in: .rect(cornerRadius: Self.cornerRadius))
         .environment(\.locale, panel.locale)
     }
-
-    // MARK: Private
-
-    @Environment(\.colorScheme) private var scheme
 }
 
 // MARK: - NativeQueryView
@@ -188,10 +176,11 @@ private struct QuerySurface: ViewModifier {
     // MARK: Internal
 
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 15, style: .continuous)
         content
             .frame(maxWidth: .infinity)
-            .background(scheme == .dark ? Color(white: 0.19) : Color(white: 239.0 / 255), in: shape)
+            .background(scheme == .dark ? Color.black.opacity(0.24) : Color.white, in: shape)
+            .overlay(shape.strokeBorder(.primary.opacity(0.06), lineWidth: 0.5).allowsHitTesting(false))
     }
 
     // MARK: Private
