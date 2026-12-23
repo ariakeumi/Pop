@@ -70,7 +70,7 @@ extension StreamService {
                         }
                     }
 
-                    resultText = getFinalResultText(resultText)
+                    resultText = getFinalResultText(resultText, source: text)
                     // Pass markStreamFinished: true so that isStreamFinished is set atomically
                     // with the translatedResults update inside the lock. Setting it outside the
                     // lock first would allow a concurrent throttle delivery of an earlier

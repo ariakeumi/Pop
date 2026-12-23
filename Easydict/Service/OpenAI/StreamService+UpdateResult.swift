@@ -10,20 +10,25 @@ import Foundation
 import RegexBuilder
 
 extension StreamService {
-    /// Get final result text, remove redundant content, like tag and qoutes.
-    func getFinalResultText(_ text: String) -> String {
+    /// Remove model stop tokens and echoed prompt delimiters from the completed response.
+    func getFinalResultText(_ text: String, source: String) -> String {
         var resultText = text.trim()
 
         // Remove last </s>, fix Groq model mixtral-8x7b-32768
         let stopFlag = "</s>"
-        if !queryModel.queryText.hasSuffix(stopFlag), resultText.hasSuffix(stopFlag) {
+        if !source.hasSuffix(stopFlag), resultText.hasSuffix(stopFlag) {
             resultText = String(resultText.dropLast(stopFlag.count)).trim()
         }
 
-        // Since it is more difficult to accurately remove redundant quotes in streaming, we wait until the end of the request to remove the quotes
-        resultText = resultText.tryToRemoveQuotes().trim()
-
-        return resultText
+        // Models may echo the triple quotes around the prompt. Keep quotes inside them intact.
+        let delimiter = "\"\"\""
+        if resultText.isStartAndEnd(with: delimiter, end: delimiter) {
+            if source.trim().isStartAndEnd(with: delimiter, end: delimiter) {
+                return resultText
+            }
+            return resultText.removingStartAndEnd(with: delimiter, end: delimiter).trim()
+        }
+        return resultText.tryToRemoveQuotes().trim()
     }
 
     /// Throttle update result text, avoid update UI too frequently.
