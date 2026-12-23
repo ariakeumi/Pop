@@ -179,7 +179,7 @@ private struct QuerySurface: ViewModifier {
         let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
         content
             .frame(maxWidth: .infinity)
-            .background(scheme == .dark ? Color(white: 0.19) : Color(white: 0.93), in: shape)
+            .background(scheme == .dark ? Color(white: 0.19) : Color(white: 239.0 / 255), in: shape)
     }
 
     // MARK: Private
