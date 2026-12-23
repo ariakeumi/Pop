@@ -33,9 +33,10 @@ extension StreamService {
         let (text, sourceLanguage, targetLanguage, _, enableSystemPrompt) = chatQuery.unpack()
 
         let prompt = """
-        Translate from \(sourceLanguage.queryLanguageName) to \(targetLanguage.queryLanguageName):
+        Translate the text below from \(sourceLanguage.queryLanguageName) to \(targetLanguage.queryLanguageName).
+        Return only the translation. Omit quotation marks around the entire translation, but keep quotes within the text.
 
-        \"\"\"\(text)\"\"\"
+        \(text)
         """
 
         let fromClassicalChineseFewShot = [
@@ -43,7 +44,7 @@ extension StreamService {
             chatMessagePair(
                 userContent: """
                 Translate the following 简体中文文言文 text into 简体中文白话文 text:
-                \"\"\"曾经沧海难为水，除却巫山不是云。\"\"\"
+                曾经沧海难为水，除却巫山不是云。
                 """, assistantContent: "经历过波澜壮阔的大海，别处的水再也不值得一观。陶醉过巫山的云雨的梦幻，别处的风景就不称之为云雨了。"
             ),
 
