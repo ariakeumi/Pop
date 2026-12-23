@@ -5817,52 +5817,6 @@
         }
       }
     },
-    "placeholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "`Enter` to query, `Shift + Enter` to newline"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "`Enter` para consultar, `Shift + Enter` para nueva línea"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "`Enter` でクエリ、`Shift + Enter` で改行"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\"Enter\" pre prekladanie, \"Shift + Enter\" pre nový riadok"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تلاش کے لیے `Enter`، نئی سطر کے لیے `Shift + Enter`"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "输入内容，Enter 查询，Shift + Enter 换行"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按 Enter 查詢，Shift + Enter 換行"
-          }
-        }
-      }
-    },
     "play_audio" : {
       "localizations" : {
         "en" : {

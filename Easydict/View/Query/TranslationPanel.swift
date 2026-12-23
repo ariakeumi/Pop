@@ -71,10 +71,6 @@ final class QueryPanelModel {
         locale = Locale(identifier: I18nHelper.shared.localizeCode)
         showsInput = config.showInputTextField(key: .inputFieldCellVisible, windowType: windowType)
         showsLanguages = config.showInputTextField(key: .selectLanguageCellVisible, windowType: windowType)
-        input.placeholderText = LocalStorage.shared().queryCount > 100 ? "" : NSLocalizedString(
-            "placeholder",
-            comment: ""
-        )
         input.queryModel = model
         updateLanguages(model)
         let existing = Dictionary(uniqueKeysWithValues: cards.map { ($0.id, $0) })

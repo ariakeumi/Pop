@@ -70,7 +70,6 @@ final class QueryInputView: NSView, NSTextViewDelegate {
 
     var textView: QueryEditor { scroll.editor }
     var visibleTextView: NSTextView { scroll.visibleTextView }
-    var placeholderText: String = "" { didSet { textView.placeholder = placeholderText } }
 
     override func layout() {
         super.layout()
@@ -93,7 +92,6 @@ final class QueryInputView: NSView, NSTextViewDelegate {
 
     func startLoadingAnimation(_ active: Bool) {
         // Typing or pasting while the first OCR segment is pending supersedes the request.
-        textView.placeholder = active ? "" : placeholderText
         loading.startLoading(active)
         if active {
             cancelAutoQuery()

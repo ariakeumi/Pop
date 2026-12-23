@@ -12,8 +12,6 @@ final class QueryEditor: QueryMenuTextView {
     // MARK: Lifecycle
 
     override convenience init(frame frameRect: NSRect) {
-        // Overriding draw(_:) for the placeholder can select TextKit 1, which
-        // carries a previous query's fallback font into the next replacement.
         self.init(usingTextLayoutManager: true)
         frame = frameRect
     }
@@ -31,12 +29,6 @@ final class QueryEditor: QueryMenuTextView {
         enabledTextCheckingTypes = checks.rawValue
         updateParagraphStyle()
         updateColors()
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(textStorageDidChange),
-            name: NSTextStorage.didProcessEditingNotification,
-            object: textStorage
-        )
     }
 
     @available(*, unavailable)
@@ -46,10 +38,6 @@ final class QueryEditor: QueryMenuTextView {
 
     var pasteTextBlock: ((String) -> ())?
     var updateTextBlock: ((String) -> ())?
-
-    var placeholder: String = "" {
-        didSet { needsDisplay = true }
-    }
 
     var customParagraphSpacing: CGFloat = 0 {
         didSet { updateParagraphStyle() }
@@ -79,22 +67,6 @@ final class QueryEditor: QueryMenuTextView {
         updateColors()
     }
 
-    override func draw(_ dirtyRect: NSRect) {
-        super.draw(dirtyRect)
-        guard string.isEmpty, !placeholder.isEmpty, !hasMarkedText() else { return }
-        let inset = textContainerOrigin.x + (textContainer?.lineFragmentPadding ?? 0)
-        let rect = NSRect(
-            x: inset,
-            y: textContainerOrigin.y,
-            width: max(0, bounds.width - 2 * inset),
-            height: bounds.height
-        )
-        (placeholder as NSString).draw(in: rect, withAttributes: [
-            .foregroundColor: NSColor.placeholderTextColor, .font: font ?? .systemFont(ofSize: 14),
-            .paragraphStyle: defaultParagraphStyle ?? .default,
-        ])
-    }
-
     /// Explicitly clearing or replacing the editor ends any active input method composition.
     func replaceInput(_ text: String) {
         if hasMarkedText() {
@@ -111,17 +83,6 @@ final class QueryEditor: QueryMenuTextView {
     }
 
     // MARK: Private
-
-    private var wasEmpty = true
-
-    @objc
-    private func textStorageDidChange() {
-        // TextKit can redraw only the edited glyphs, leaving the rest of the placeholder visible.
-        let isEmpty = textStorage?.length == 0
-        guard isEmpty != wasEmpty else { return }
-        wasEmpty = isEmpty
-        needsDisplay = true
-    }
 
     private func updateColors() {
         drawsBackground = false
