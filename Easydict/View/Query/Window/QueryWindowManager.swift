@@ -214,12 +214,14 @@ final class QueryWindowManager {
     private func scheduleRelease(of window: QueryWindow) {
         releaseTask?.cancel()
         releaseTask = Task { [weak self, weak window] in
-            do { try await Task.sleep(for: .seconds(60)) } catch { return }
+            do { try await Task.sleep(for: .seconds(2)) } catch { return }
             guard let self, let window, cachedWindow === window, !window.isVisible else { return }
-            guard !config.keepPrevResultWhenEmpty, config.clearInput else {
-                window.controller.discardResultViews()
-                return
-            }
+            window.controller.discardResultViews()
+
+            // Clearing the session also stops requests, OCR and audio. Keep the original one-minute grace period.
+            do { try await Task.sleep(for: .seconds(58)) } catch { return }
+            guard cachedWindow === window, !window.isVisible,
+                  !config.keepPrevResultWhenEmpty, config.clearInput else { return }
             window.controller.clearAll()
             cachedWindow = nil
         }

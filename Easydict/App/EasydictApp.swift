@@ -60,7 +60,7 @@ struct EasydictApp: App {
 
     var body: some Scene {
         MenuBarExtra(isInserted: $hideMenuBar.toggledValue) {
-            MenuItemView()
+            MenuItemView(openSettings: openSettings)
                 .environmentObject(languageState)
                 .environment(\.locale, .init(identifier: I18nHelper.shared.localizeCode))
         } label: {
@@ -73,7 +73,7 @@ struct EasydictApp: App {
                         )
                     ) { _ in
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                            openWindow(id: AppConstants.settingsWindowID)
+                            openSettings()
                         }
                     }
             } icon: {
@@ -86,13 +86,28 @@ struct EasydictApp: App {
         }
         .menuBarExtraStyle(.menu)
         .commands {
-            EasydictMainMenu() // main menu
+            EasydictMainMenu(openSettings: openSettings) // main menu
         }
 
         Window("open_app_settings", id: AppConstants.settingsWindowID) {
-            SettingView()
-                .environmentObject(languageState)
-                .environment(\.locale, .init(identifier: I18nHelper.shared.localizeCode))
+            // A single SwiftUI Window keeps its view tree alive after close.
+            if showsSettings {
+                SettingView()
+                    .environmentObject(languageState)
+                    .environment(\.locale, .init(identifier: I18nHelper.shared.localizeCode))
+                    .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { note in
+                        if (note.object as? NSWindow)?.identifier?.rawValue == AppConstants.settingsWindowID {
+                            showsSettings = false
+                        }
+                    }
+            } else {
+                Color.clear
+                    .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
+                        if (note.object as? NSWindow)?.identifier?.rawValue == AppConstants.settingsWindowID {
+                            showsSettings = true
+                        }
+                    }
+            }
         }
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
@@ -133,6 +148,7 @@ struct EasydictApp: App {
     @AppStorage(Defaults.Key<Bool>.hideMenuBarIcon.name)
     private var hideMenuBar = Defaults.Key<Bool>.hideMenuBarIcon.defaultValue
 
+    @State private var showsSettings = true
     @StateObject private var languageState = LanguageState()
 
     @Default(.selectedMenuBarIcon) private var menuBarIcon
@@ -163,6 +179,11 @@ struct EasydictApp: App {
         GitHubCopilotACPClient.shared.shutdownSync()
         AntigravityCLI.shutdownSync()
         VocabularyNotebookService.shared.flush()
+    }
+
+    private func openSettings() {
+        showsSettings = true
+        openWindow(id: AppConstants.settingsWindowID)
     }
 }
 

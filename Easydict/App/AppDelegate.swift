@@ -8,6 +8,7 @@
 
 import AppKit
 import Combine
+import Darwin
 
 // MARK: - AppDelegate
 
@@ -27,6 +28,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             andEventID: AEEventID(kAEGetURL)
         )
         NSApp.appearance = MyConfiguration.shared.appearance.appKitAppearance
+        NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)
+            .filter { note in
+                guard let window = note.object as? NSWindow else { return false }
+                return window is QueryWindow || window.identifier?.rawValue == AppConstants.settingsWindowID
+            }
+            // Don't retain the closed window while waiting for result views to be released.
+            .map { _ in () }
+            .debounce(for: .seconds(3), scheduler: DispatchQueue.main)
+            .sink { _ in
+                guard !NSApp.windows.contains(where: { $0.isVisible && $0.canBecomeKey }) else { return }
+                DispatchQueue.global(qos: .utility).async {
+                    malloc_zone_pressure_relief(nil, 0)
+                }
+            }
+            .store(in: &subscriptions)
         NotificationCenter.default.publisher(for: .vocabularyNotebookWriteFailed)
             .receive(on: DispatchQueue.main)
             .sink { notification in

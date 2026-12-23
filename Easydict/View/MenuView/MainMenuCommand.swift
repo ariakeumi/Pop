@@ -11,13 +11,15 @@ import SwiftUI
 struct EasydictMainMenu: Commands {
     // MARK: Internal
 
+    let openSettings: () -> ()
+
     var body: some Commands {
         // Shortcuts
         MainMenuShortcutCommand()
 
         CommandGroup(replacing: .appSettings) {
             Button("Settings...") {
-                openWindow(id: AppConstants.settingsWindowID)
+                openSettings()
             }
             .keyboardShortcut(",", modifiers: .command)
         }
@@ -42,5 +44,4 @@ struct EasydictMainMenu: Commands {
     // MARK: Private
 
     @Environment(\.openURL) private var openURL
-    @Environment(\.openWindow) private var openWindow
 }

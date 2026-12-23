@@ -15,6 +15,8 @@ import SwiftUI
 struct MenuItemView: View {
     // MARK: Internal
 
+    let openSettings: () -> ()
+
     var body: some View {
         // .menuBarExtraStyle为 .menu 时某些控件可能会失效，只能显示内容（按照菜单项高度、图像以 template 方式渲染）无法交互
         // 比如 Stepper、Slider 等，像基本的 Button、Text、Divider、Image 等还是能正常显示的。
@@ -63,7 +65,6 @@ struct MenuItemView: View {
 
     // MARK: Private
 
-    @Environment(\.openWindow) private var openWindow
     @Environment(\.openURL) private var openURL
 
     private let currentVersion =
@@ -121,7 +122,7 @@ struct MenuItemView: View {
         Button("Settings...") {
             logInfo("Open App Settings")
             NSApplication.shared.activateApp()
-            openWindow(id: AppConstants.settingsWindowID)
+            openSettings()
         }
     }
 
@@ -247,5 +248,5 @@ private struct MenuItemBuilder: View {
 }
 
 #Preview {
-    MenuItemView()
+    MenuItemView {}
 }

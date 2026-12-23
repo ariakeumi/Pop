@@ -48,20 +48,26 @@ final class QueryViewController: NSViewController {
     }
 
     override func loadView() {
-        let host = NSHostingView(rootView: TranslationPanel(panel: panel))
-        host.sizingOptions = []
+        let host = NSView(frame: QueryWindowMetrics.shared.frame(for: session.windowType))
         // Clip the backing layer as well as the glass during animated panel resizes.
         host.wantsLayer = true
         host.layer?.cornerCurve = .continuous
         host.layer?.cornerRadius = TranslationPanel.cornerRadius
         host.layer?.masksToBounds = true
-        host.frame = QueryWindowMetrics.shared.frame(for: session.windowType)
         view = host
     }
 
     override func viewWillAppear() {
         super.viewWillAppear()
         if needsResultViews { reload() }
+        if content == nil {
+            let host = NSHostingView(rootView: TranslationPanel(panel: panel))
+            host.sizingOptions = []
+            host.frame = view.bounds
+            host.autoresizingMask = [.width, .height]
+            view.addSubview(host)
+            content = host
+        }
         layout.apply(animated: false)
         AnalyticsService.logWindowAppear(session.windowType)
     }
@@ -129,6 +135,8 @@ final class QueryViewController: NSViewController {
 
     /// Retain the query session for reopen, but release rendered text and result controls.
     func discardResultViews() {
+        content?.removeFromSuperview()
+        content = nil
         needsResultViews = true
         panel.reload([], model: model)
     }
@@ -139,6 +147,7 @@ final class QueryViewController: NSViewController {
     private var inputGrowth: ResultGrowth = .none
     private var subscriptions = Set<AnyCancellable>()
 
+    private weak var content: NSHostingView<TranslationPanel>?
     private var needsResultViews = false
 
     private var model: QueryModel { session.model }
