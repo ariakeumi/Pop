@@ -78,7 +78,7 @@ final class QueryTextScrollView: NSScrollView {
     private var fontSubscription: AnyCancellable?
 
     private func updateFont() {
-        editor.font = .systemFont(ofSize: 14 * MyConfiguration.shared.fontSizeRatio)
+        editor.font = .systemFont(ofSize: 16 * MyConfiguration.shared.fontSizeRatio)
         preview?.font = editor.font
     }
 

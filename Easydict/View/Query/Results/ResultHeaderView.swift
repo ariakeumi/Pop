@@ -22,7 +22,7 @@ struct ResultHeaderView: View {
             Button { row.toggle() } label: {
                 HStack(spacing: 7) {
                     Image(service.iconName()).resizable().frame(width: 17, height: 17)
-                    Text(verbatim: service.name()).font(.system(size: 13, weight: .semibold))
+                    Text(verbatim: service.name()).font(.system(size: 12, weight: .medium))
                 }
             }
             .help(service.name())

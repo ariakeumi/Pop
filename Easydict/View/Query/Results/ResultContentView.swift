@@ -77,7 +77,7 @@ final class ResultContentView: NSView, NSTextViewDelegate {
         }
         translation.isHidden = content.translation == nil
         if let text = content.translation {
-            translation.font = .systemFont(ofSize: 14 * scale)
+            translation.font = .systemFont(ofSize: 16 * scale)
             translation.markdownEnabled = content.markdown
             translation.text = text
             let height = translation.measuredHeight(width: available)

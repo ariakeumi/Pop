@@ -22,54 +22,26 @@ struct SecureTextField: View {
 
     var body: some View {
         HStack {
-            ZStack {
-                SecureField(title, text: $text)
-                    .lineLimit(lineLimit)
-                    .focused($focus, equals: .secure)
-                    .opacity(showText ? 0 : 1)
+            if showText {
                 TextField(title, text: $text, prompt: Text(verbatim: placeholder))
-                    .lineLimit(lineLimit)
-                    .focused($focus, equals: .text)
-                    .opacity(showText || (text.isEmpty) ? 1 : 0)
+            } else {
+                SecureField(title, text: $text, prompt: Text(verbatim: placeholder))
             }
-
-            Button(action: {
-                showText.toggle()
-            }) {
-                Image(systemSymbol: showText ? .eyeSlashFill : .eyeFill)
+            Toggle(isOn: $showText) {
+                Label("setting.service.reveal", systemSymbol: showText ? .eyeSlash : .eye)
             }
+            .toggleStyle(.button)
+            .labelStyle(.iconOnly)
+            .help("setting.service.reveal")
         }
-        .onChange(of: focus) { _, newValue in
-            // if the PasswordField is focused externally, then make sure the correct field is actually focused
-            if newValue != nil {
-                focus = showText ? .text : .secure
-            }
-        }
-        .onChange(of: scenePhase) { _, newValue in
-            if newValue != .active {
-                showText = false
-            }
-        }
-        .onChange(of: showText) { _, newValue in
-            if focus !=
-                nil { // Prevents stealing focus to this field if another field is focused, or nothing is focused
-                DispatchQueue.main.async { // Needed for general iOS 16 bug with focus
-                    focus = newValue ? .text : .secure
-                }
-            }
+        .onChange(of: scenePhase) {
+            if scenePhase != .active { showText = false }
         }
     }
 
     // MARK: Private
 
-    private enum Focus {
-        case secure, text
-    }
-
-    @FocusState private var focus: Focus?
-
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.lineLimit) private var lineLimit
 }
 
 // MARK: - SecureInput_Previews

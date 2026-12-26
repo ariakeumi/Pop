@@ -23,31 +23,20 @@ extension String {
     func splitCamelCaseText() -> String {
         var outputText = ""
 
-        for (index, character) in enumerated() {
-            let currentChar = String(character)
+        outputText.reserveCapacity(utf8.count)
+        var previous: Character?
+        var cursor = startIndex
 
-            // Check if current character is uppercase
-            if isUppercaseChar(character) {
-                if index > 0 {
-                    let prevIndex = self.index(startIndex, offsetBy: index - 1)
-                    let prevChar = self[prevIndex]
+        while cursor < endIndex {
+            let character = self[cursor]
+            formIndex(after: &cursor)
 
-                    // Add space if previous character is lowercase
-                    if isLowercaseChar(prevChar) {
-                        outputText += " "
-                    } else {
-                        // Add space if next character exists and is lowercase
-                        if index < count - 1 {
-                            let nextIndex = self.index(startIndex, offsetBy: index + 1)
-                            let nextChar = self[nextIndex]
-                            if isLowercaseChar(nextChar) {
-                                outputText += " "
-                            }
-                        }
-                    }
-                }
+            if let previous, isUppercaseChar(character),
+               isLowercaseChar(previous) || (cursor < endIndex && isLowercaseChar(self[cursor])) {
+                outputText.append(" ")
             }
-            outputText += currentChar
+            outputText.append(character)
+            previous = character
         }
 
         return outputText

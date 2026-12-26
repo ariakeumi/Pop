@@ -38,7 +38,7 @@ final class QueryPanelModel {
     var selectLanguages: ((Language, Language) -> ())?
     var reverseLanguages: (() -> ())?
     var isPinned = false
-    private(set) var shortcuts = (pin: "", google: "", eudic: "")
+    private(set) var shortcuts = (pin: "", eudic: "")
     private(set) var showsInput = true
     private(set) var showsLanguages = true
     private(set) var inputHeight: CGFloat = 0
@@ -56,7 +56,7 @@ final class QueryPanelModel {
 
     func updateShortcuts() {
         let config = MyConfiguration.shared
-        shortcuts = (config.pinShortcutString, config.googleShortcutString, config.eudicDictShortcutString)
+        shortcuts = (config.pinShortcutString, config.eudicDictShortcutString)
     }
 
     func updateLanguages(_ model: QueryModel) {

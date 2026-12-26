@@ -356,7 +356,7 @@ private struct SettingsBackup: Codable, FileDocument {
     private static let keys: [Defaults.Key<Bool>] = [
         .showInputAction, .showHistoryAction, .showFavoriteAction,
         .detectQR, .joinHyphenatedWords, .readSourceAloud, .showSnipAction, .showPasteAction,
-        .showCaptureOCRAction, .showPasteOCRAction, .showGoogleQuickLink, .showEudicQuickLink,
+        .showCaptureOCRAction, .showPasteOCRAction, .showEudicQuickLink,
         .showQuickActionButton, .pinWindowWhenDisplayed, .enableMarkdownRendering,
         .autoPlayAudio, .autoQueryOCRText, .autoQueryPastedText, .autoQueryWhenTextChanged,
         .replaceNewlineWithSpace, .automaticallyRemoveCodeCommentSymbols, .automaticWordSegmentation,

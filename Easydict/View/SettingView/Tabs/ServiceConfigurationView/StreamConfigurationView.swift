@@ -9,6 +9,7 @@
 import Combine
 import Defaults
 import Foundation
+import SFSafeSymbols
 import SwiftUI
 
 // MARK: - StreamConfigurationView
@@ -111,26 +112,17 @@ struct StreamConfigurationView: View {
             }
 
             if showSupportedModelsSection {
-                VStack(alignment: .trailing, spacing: 8) {
-                    TextEditorCell(
-                        titleKey: "service.configuration.custom_openai.supported_models.title",
-                        storedValueKey: service.supportedModelsKey,
-                        placeholder: "service.configuration.custom_openai.model.placeholder",
-                        minHeight: 55,
-                        maxHeight: 100
-                    )
-                    .disabled(!isEditable)
+                TextEditorCell(
+                    titleKey: "service.configuration.custom_openai.supported_models.title",
+                    storedValueKey: service.supportedModelsKey,
+                    placeholder: "service.configuration.custom_openai.model.placeholder"
+                )
+                .disabled(!isEditable)
 
-                    if canFetchModels {
-                        Button {
-                            isFetchModelsPresented = true
-                        } label: {
-                            Text(fetchModelsTitle)
-                        }
+                if canFetchModels {
+                    Button(fetchModelsTitle) { isFetchModelsPresented = true }
                         .disabled(isFetchModelsDisabled)
                         .help(Text(fetchModelsHelp))
-                        .padding(.trailing, 10)
-                    }
                 }
             }
 
@@ -158,24 +150,17 @@ struct StreamConfigurationView: View {
                 )
 
                 if showCustomPromptTextEditor {
-                    VStack(spacing: 5) {
-                        // system prompt
-                        TextEditorCell(
-                            titleKey: "service.configuration.openai.system_prompt.title",
-                            storedValueKey: service.systemPromptKey,
-                            placeholder: "service.configuration.openai.system_prompt.placeholder",
-                            height: 100
-                        )
-
-                        // user prompt
-                        TextEditorCell(
-                            titleKey: "service.configuration.openai.user_prompt.title",
-                            storedValueKey: service.userPromptKey,
-                            placeholder: "service.configuration.openai.user_prompt.placeholder",
-                            footnote: "service.configuration.openai.user_prompt.footnote",
-                            height: 120
-                        )
-                    }
+                    TextEditorCell(
+                        titleKey: "service.configuration.openai.system_prompt.title",
+                        storedValueKey: service.systemPromptKey,
+                        placeholder: "service.configuration.openai.system_prompt.placeholder"
+                    )
+                    TextEditorCell(
+                        titleKey: "service.configuration.openai.user_prompt.title",
+                        storedValueKey: service.userPromptKey,
+                        placeholder: "service.configuration.openai.user_prompt.placeholder",
+                        footnote: "service.configuration.openai.user_prompt.footnote"
+                    )
                 }
             }
 
@@ -224,8 +209,6 @@ struct StreamConfigurationView: View {
             if !service.uuid.isEmpty {
                 LabeledContent {
                     Text(verbatim: service.serviceTypeWithUniqueIdentifier())
-                        .font(.system(.body, design: .monospaced))
-                        .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                         .lineLimit(1)
                 } label: {
@@ -245,12 +228,14 @@ struct StreamConfigurationView: View {
                     },
                     onSave: updateModels
                 )
+                .environment(\.locale, locale)
             }
         }
     }
 
     // MARK: Private
 
+    @Environment(\.locale) private var locale
     @State private var isFetchModelsPresented = false
 
     private var canFetchModels: Bool {
@@ -334,38 +319,37 @@ private struct RemoteModelsSheet: View {
     let onSave: ([String], [String]) -> ()
 
     var body: some View {
-        VStack(spacing: 12) {
-            Text(titleKey)
-                .font(.headline)
-
-            if isLoading {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if !errorMessage.isEmpty {
-                errorView
-            } else {
-                pickerView
+        NavigationStack {
+            Group {
+                if isLoading {
+                    ProgressView()
+                } else if !errorMessage.isEmpty {
+                    errorView
+                } else {
+                    pickerView
+                }
             }
-
-            HStack {
-                Spacer()
-                Button("cancel", role: .cancel) {
-                    dismiss()
+            .navigationTitle(titleKey)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("cancel", role: .cancel) { dismiss() }
+                        .keyboardShortcut(.cancelAction)
                 }
-                Button("ok") {
-                    let remoteModelIDs = models.map(\.id)
-                    let selectedModelIDs = remoteModelIDs.filter(selectedIDs.contains)
-                    dismiss()
-                    Task { @MainActor in
-                        onSave(remoteModelIDs, selectedModelIDs)
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("ok") {
+                        let remoteModelIDs = models.map(\.id)
+                        let selectedModelIDs = remoteModelIDs.filter(selectedIDs.contains)
+                        dismiss()
+                        Task { @MainActor in
+                            onSave(remoteModelIDs, selectedModelIDs)
+                        }
                     }
+                    .disabled(!canSave)
+                    .keyboardShortcut(.defaultAction)
                 }
-                .disabled(!canSave)
-                .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
-        .frame(width: 520, height: 440)
+        .presentationSizing(.form)
         .task {
             await loadModels()
         }
@@ -410,56 +394,38 @@ private struct RemoteModelsSheet: View {
     }
 
     private var pickerView: some View {
-        VStack(spacing: 10) {
-            TextField("service.configuration.fetch_models.search", text: $searchText)
-                .textFieldStyle(.roundedBorder)
-
-            HStack {
-                if !modelGroups.isEmpty {
-                    Picker(selection: $selectedGroup) {
-                        Text(verbatim: "All").tag("")
-                        ForEach(modelGroups, id: \.self) { groupName in
-                            Text(groupName).tag(groupName)
-                        }
-                    } label: {
-                        EmptyView()
+        List {
+            if !modelGroups.isEmpty {
+                Picker(titleKey, selection: $selectedGroup) {
+                    Text("setting.service.all_groups").tag("")
+                    ForEach(modelGroups, id: \.self) { groupName in
+                        Text(groupName).tag(groupName)
                     }
-                    .labelsHidden()
-                    .frame(width: 140)
                 }
-
-                Button {
-                    toggleSelectAll()
-                } label: {
-                    Text(
-                        isAllSelected
-                            ? LocalizedStringKey("service.configuration.fetch_models.deselect_all")
-                            : LocalizedStringKey("service.configuration.fetch_models.select_all")
-                    )
-                }
-                .disabled(selectableIDs.isEmpty)
-                Spacer()
             }
 
-            List(filteredModels) { model in
+            Button(action: toggleSelectAll) {
+                Text(isAllSelected
+                    ? LocalizedStringKey("service.configuration.fetch_models.deselect_all")
+                    : LocalizedStringKey("service.configuration.fetch_models.select_all"))
+            }
+            .disabled(selectableIDs.isEmpty)
+
+            ForEach(filteredModels) { model in
                 modelToggle(model)
             }
         }
+        .searchable(text: $searchText, prompt: "service.configuration.fetch_models.search")
     }
 
     private var errorView: some View {
-        VStack(spacing: 12) {
-            Text("api_error")
-                .font(.headline)
-            Text(errorMessage)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .textSelection(.enabled)
-            Button("retry") {
-                Task { await loadModels() }
-            }
+        ContentUnavailableView {
+            Label("api_error", systemSymbol: .exclamationmarkTriangle)
+        } description: {
+            Text(errorMessage).textSelection(.enabled)
+        } actions: {
+            Button("retry") { Task { await loadModels() } }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func modelToggle(_ model: RemoteModelRow) -> some View {

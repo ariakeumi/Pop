@@ -87,7 +87,6 @@ struct WindowDisplaySheet: View {
                     Toggle("history.tab", isOn: $showHistoryAction)
                     Toggle("add_to_favorites", isOn: $showFavoriteAction)
                 }
-                Toggle("show_google_quick_link", isOn: $showGoogleQuickLink)
                 Toggle("show_eudic_quick_link", isOn: $showEudicQuickLink)
                 Toggle("show_setting_quick_link", isOn: $showQuickActionButton)
             } header: {
@@ -114,7 +113,6 @@ struct WindowDisplaySheet: View {
 
     @Default(.enableMarkdownRendering) private var enableMarkdownRendering
 
-    @Default(.showGoogleQuickLink) private var showGoogleQuickLink
     @Default(.showEudicQuickLink) private var showEudicQuickLink
     @Default(.showQuickActionButton) private var showQuickActionButton
 }

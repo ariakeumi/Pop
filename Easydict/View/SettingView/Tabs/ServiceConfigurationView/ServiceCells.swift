@@ -29,7 +29,7 @@ struct SecureInputCell: View {
 
     // MARK: Internal
 
-    @State var showText: Bool
+    let showText: Bool
 
     @Default var value: String
     let textFieldTitleKey: LocalizedStringKey
@@ -199,13 +199,10 @@ struct ToggleCell: View {
     let footnote: LocalizedStringKey?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Toggle(titleKey, isOn: $value)
-
+        Toggle(isOn: $value) {
+            Text(titleKey)
             if let footnote {
                 Text(footnote)
-                    .font(.footnote)
-                    .foregroundStyle(.gray)
             }
         }
     }

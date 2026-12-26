@@ -40,9 +40,8 @@ struct CLIServiceConfigurationView: View {
             }
             .onChange(of: lifetime) { CLIService.updateRuntimes() }
 
+        } footer: {
             Text("service.cli.idle.help \(service.name()) \(memoryEstimate)")
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
 
         StreamConfigurationView(
@@ -89,39 +88,9 @@ private struct CLIInstallationStatusRow: View {
     // MARK: Internal
 
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: service.name())
-                if let path, !path.isEmpty {
-                    Text(verbatim: path)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                        .textSelection(.enabled)
-                        .help(path)
-                } else if path != nil {
-                    Text(LocalizedStringKey(service.cliNotInstalledKey))
-                        .font(.caption)
-                }
-            }
-            Spacer()
-            if let path {
-                HStack(spacing: 4) {
-                    if !path.isEmpty {
-                        Image(systemSymbol: .checkmarkCircleFill)
-                            .foregroundStyle(.green)
-                            .accessibilityHidden(true)
-                    }
-                    Text(LocalizedStringKey(path.isEmpty ? "service.cli.missing" : "service.cli.installed"))
-                        .foregroundStyle(.secondary)
-                }
-                .font(.caption)
-                .fixedSize()
-                .padding(.trailing, 4)
-            }
+        LabeledContent {
             if path == nil || validating {
-                ProgressView().controlSize(.small)
+                ProgressView()
             } else if path == "" {
                 if let installationURL {
                     Link("service.cli.install", destination: installationURL)
@@ -130,6 +99,19 @@ private struct CLIInstallationStatusRow: View {
             } else {
                 Button("service.cli.verify") { validating = true }
                     .help("service.cli.verify.help")
+            }
+        } label: {
+            Text(verbatim: service.name())
+            if let path {
+                if path.isEmpty {
+                    Text("service.cli.missing")
+                    Text(LocalizedStringKey(service.cliNotInstalledKey))
+                } else {
+                    Text("service.cli.installed")
+                    Text(verbatim: path)
+                        .textSelection(.enabled)
+                        .help(path)
+                }
             }
         }
         .task(id: detectionID) {
@@ -148,12 +130,9 @@ private struct CLIInstallationStatusRow: View {
 
         if let elapsed {
             Label("service.cli.verified \(elapsed)", systemSymbol: .checkmarkCircleFill)
-                .font(.caption)
-                .foregroundStyle(.green)
         } else if let failure {
             DisclosureGroup("service.cli.failed") {
                 Text(verbatim: failure)
-                    .font(.caption)
                     .textSelection(.enabled)
             }
         }
@@ -236,7 +215,7 @@ private struct CLIModelConfigurationRows: View {
 
     var body: some View {
         LabeledContent("service.cli.model.title") {
-            HStack(spacing: 8) {
+            HStack {
                 Picker("service.cli.model.title", selection: modelSelection) {
                     Text(verbatim: catalogStore.defaultModelTitle).tag("")
                     ForEach(displayedModels) { item in
@@ -250,12 +229,10 @@ private struct CLIModelConfigurationRows: View {
                 } label: {
                     if catalogStore.isRefreshing {
                         ProgressView()
-                            .controlSize(.small)
                     } else {
                         Image(systemSymbol: .arrowClockwise)
                     }
                 }
-                .buttonStyle(.borderless)
                 .disabled(catalogStore.isRefreshing)
                 .help("service.cli.catalog.refresh")
                 .accessibilityLabel("service.cli.catalog.refresh")
@@ -267,8 +244,6 @@ private struct CLIModelConfigurationRows: View {
 
         if let lastError = catalogStore.lastError, !lastError.isEmpty {
             Text(verbatim: lastError)
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
 
         if !supportedEfforts.isEmpty {
@@ -286,8 +261,6 @@ private struct CLIModelConfigurationRows: View {
                 Text("service.cli.speed.fast").tag(CLIResponseSpeed.fast)
             }
             fastModeDetails(for: model)
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
     }
 
@@ -335,14 +308,13 @@ private struct CLIModelConfigurationRows: View {
     }
 
     private func fastModeDetails(for model: CLIModel) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading) {
             switch service.serviceType() {
             case .codexCLI:
                 codexFastModeDetails(for: model.id)
                 if let url =
                     URL(string: "https://learn.chatgpt.com/docs/pricing?codex-pricing-speed=fast#speed-multipliers") {
                     Link("service.cli.speed.pricing", destination: url)
-                        .foregroundStyle(Color.accentColor)
                 }
             case .claudeCode:
                 let supported = ["claude-opus-5-5", "claude-opus-5", "claude-fable-5-2", "claude-mythos-5-2"]
@@ -351,7 +323,6 @@ private struct CLIModelConfigurationRows: View {
                 }
                 if let url = URL(string: "https://code.claude.com/docs/en/fast-mode#understand-the-cost-tradeoff") {
                     Link("service.cli.speed.pricing", destination: url)
-                        .foregroundStyle(Color.accentColor)
                 }
             default:
                 EmptyView()

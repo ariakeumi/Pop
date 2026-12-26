@@ -35,45 +35,23 @@ struct ServiceConfigurationSecretSectionView<Content: View>: View {
     var service: QueryService
     let content: Content
 
-    var header: some View {
-        HStack(alignment: .lastTextBaseline) {
-            if service is CLIService {
-                Text("service.cli.translation_settings")
-            } else {
-                Text(service.name())
-            }
-            Spacer()
-        }
-    }
-
-    var footer: some View {
-        HStack {
-            Spacer()
-
-            Button {
-                validate()
-            } label: {
-                Group {
-                    if viewModel.isValidating {
-                        ProgressView()
-                            .controlSize(.small)
-                            .progressViewStyle(.circular)
-                    } else {
-                        Text("service.configuration.validate")
-                    }
-                }
-            }
-            .disabled(viewModel.isValidateBtnDisabled || viewModel.isValidating)
-        }
-    }
-
     var body: some View {
         Section {
             content
+            if !(service is CLIService) {
+                if viewModel.isValidating {
+                    ProgressView("service.configuration.validate")
+                } else {
+                    Button("service.configuration.validate", action: validate)
+                        .disabled(viewModel.isValidateBtnDisabled)
+                }
+            }
         } header: {
-            header
-        } footer: {
-            if !(service is CLIService) { footer }
+            if service is CLIService {
+                Text("service.cli.translation_settings")
+            } else {
+                Text(verbatim: service.name())
+            }
         }
         .alert(viewModel.alertTitle, isPresented: $viewModel.isAlertPresented) {
             Button("ok") {

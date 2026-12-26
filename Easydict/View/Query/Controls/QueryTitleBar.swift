@@ -46,7 +46,6 @@ struct QueryTitleBar: View {
                 }
                 .menuIndicator(.hidden)
             }
-            if google { link("google_icon", OpenLinkButton.google, tooltip("open_in_google", panel.shortcuts.google)) }
             if eudic { link("Eudic", OpenLinkButton.eudic, tooltip("open_in_eudic", panel.shortcuts.eudic)) }
             if quickActions { menu }
         }
@@ -64,7 +63,6 @@ struct QueryTitleBar: View {
     @Default(.showFavoriteAction) private var showFavoriteAction
     @Default(.showInputAction) private var showInputAction
     @Default(.showSnipAction) private var showSnipAction
-    @Default(.showGoogleQuickLink) private var google
     @Default(.showEudicQuickLink) private var eudic
     @Default(.showQuickActionButton) private var quickActions
     @Default(.enableQueryRecords) private var records

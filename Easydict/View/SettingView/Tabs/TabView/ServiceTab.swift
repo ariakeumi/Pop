@@ -18,51 +18,64 @@ struct ServiceTab: View {
     // MARK: Internal
 
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            VStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 8) {
-                    VStack(spacing: 0) {
-                        List(
-                            selection: Binding(
-                                get: { viewModel.selectedItems },
-                                set: { newSelection in
-                                    guard newSelection != viewModel.selectedItems else { return }
-                                    viewModel.scheduleSelectionUpdate(newSelection)
-                                }
-                            )
-                        ) {
-                            ServiceItems()
-                        }
-                        .listStyle(.plain)
-                        .scrollIndicators(.never)
-                        .onReceive(serviceHasUpdatedNotification) { _ in
-                            viewModel.updateServices()
-                        }
-                    }
-                    .borderedCard()
-
-                    ServiceListControls()
-                        .frame(maxWidth: .infinity, alignment: .leading)
+        HSplitView {
+            List(selection: selection) {
+                Section("setting.tab.translation_services") {
+                    ServiceItems()
                 }
             }
-            .frame(width: 240)
-            .frame(maxHeight: .infinity)
-            .padding(.vertical, 20)
+            .frame(minWidth: 190, idealWidth: 230)
+            .onReceive(serviceHasUpdatedNotification) { _ in
+                viewModel.updateServices()
+            }
 
             ServiceDetailView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(minWidth: 320, maxHeight: .infinity)
         }
-        .padding(.leading, 20)
+        .toolbar {
+            ToolbarItemGroup {
+                Button {
+                    showingServices = true
+                } label: {
+                    Label("setting.service.add", systemSymbol: .plus)
+                }
+                .help("setting.service.add")
+
+                Button {
+                    viewModel.removeSelectedServices()
+                } label: {
+                    Label("setting.service.remove", systemSymbol: .minus)
+                }
+                .help("setting.service.remove")
+                .disabled(!viewModel.canRemoveSelectedServices)
+            }
+        }
+        .sheet(isPresented: $showingServices) {
+            AddServiceSheet()
+                .environment(\.locale, locale)
+        }
         .environmentObject(viewModel)
     }
 
     // MARK: Private
 
+    @Environment(\.locale) private var locale
+    @State private var showingServices = false
     @StateObject private var viewModel: ServiceTabViewModel = .init()
 
     private let serviceHasUpdatedNotification = NotificationCenter.default
         .publisher(for: .serviceHasUpdated)
         .receive(on: DispatchQueue.main)
+
+    private var selection: Binding<Set<String>> {
+        Binding(
+            get: { viewModel.selectedItems },
+            set: { items in
+                guard items != viewModel.selectedItems else { return }
+                viewModel.scheduleSelectionUpdate(items)
+            }
+        )
+    }
 }
 
 // MARK: - ServiceTabViewModel
@@ -338,14 +351,9 @@ private struct ServiceDetailView: View {
                     .formStyle(.grouped)
                     .id(service.serviceTypeWithUniqueIdentifier())
                 } else {
-                    VStack {
-                        Spacer()
-
-                        Text("setting.service.detail.no_configuration \(service.name())")
-
-                        Spacer()
+                    ContentUnavailableView {
+                        Label("setting.service.detail.no_configuration \(service.name())", systemSymbol: .gear)
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
         }

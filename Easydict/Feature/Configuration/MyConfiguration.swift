@@ -85,7 +85,6 @@ class MyConfiguration {
     @DefaultsWrapper(.autoCopyOCRText) var autoCopyOCRText: Bool
     @DefaultsWrapper(.autoCopyFirstTranslatedText) var autoCopyFirstTranslatedText: Bool
 
-    @DefaultsWrapper(.showGoogleQuickLink) var showGoogleQuickLink: Bool
     @DefaultsWrapper(.showEudicQuickLink) var showEudicQuickLink: Bool
     @DefaultsWrapper(.showQuickActionButton) var showQuickActionButton: Bool
 
@@ -114,7 +113,6 @@ class MyConfiguration {
     @DefaultsWrapper(.allowAnalytics) var allowAnalytics: Bool
 
     @ShortcutWrapper(.pinShortcut) var pinShortcutString: String
-    @ShortcutWrapper(.googleShortcut) var googleShortcutString: String
     @ShortcutWrapper(.eudicShortcut) var eudicDictShortcutString: String
 
     let fontSizes: [CGFloat] = [1, 1.1, 1.2, 1.3, 1.4]
@@ -274,14 +272,6 @@ class MyConfiguration {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.didSetDefaultTTSServiceType()
-            }
-            .store(in: &cancellables)
-
-        Defaults.publisher(.showGoogleQuickLink, options: [])
-            .removeDuplicates()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                self?.didSetShowGoogleQuickLink()
             }
             .store(in: &cancellables)
 
@@ -457,11 +447,6 @@ extension MyConfiguration {
 
     fileprivate func didSetDefaultTTSServiceType() {
         logSettings(["tts": defaultTTSServiceType.rawValue])
-    }
-
-    fileprivate func didSetShowGoogleQuickLink() {
-        postUpdateQuickLinkButtonNotification()
-        logSettings(["show_google_link": showGoogleQuickLink])
     }
 
     fileprivate func didSetShowEudicQuickLink() {

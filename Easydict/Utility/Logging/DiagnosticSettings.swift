@@ -109,7 +109,6 @@ struct DiagnosticSettings: Encodable {
         let enableAppleOfflineTranslation = Defaults[.enableAppleOfflineTranslation]
         let enableMarkdownRendering = Defaults[.enableMarkdownRendering]
         let autoSelectAllTextFieldText = Defaults[.autoSelectAllTextFieldText]
-        let showGoogleQuickLink = Defaults[.showGoogleQuickLink]
         let showEudicQuickLink = Defaults[.showEudicQuickLink]
         let showQuickActionButton = Defaults[.showQuickActionButton]
         let minClassicalChineseTextDetectLength = Int(Defaults[.minClassicalChineseTextDetectLength])

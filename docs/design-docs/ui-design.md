@@ -57,7 +57,7 @@ Easydict 长期按功能增量演进，曾出现顶层入口膨胀、装饰性�
   - `SettingRowLabel`、`SheetChevronTextLabel`、`SheetChevronRow`、`ModalSheetContainer`（`Easydict/View/SettingView/Tabs/TabView/SheetChevronRow.swift`）：统一整行点击、顶部标题、底部右下角突出 `Done` 按钮、键盘触发、`Esc` 关闭与 `locale` 透传。
   - 自带标题和完成按钮的独立配置页直接由 `SheetChevronRow` 承载，不重复包裹 `ModalSheetContainer`，也不嵌套在其他 Sheet 内部。
   - `ShortcutRows` / `ShortcutListSection`（`Easydict/Feature/Shortcut/View/ShortcutListSection.swift`）：在既有 `Section` 内嵌快捷键行时使用 `ShortcutRows`，需要独立分组时才在 `Form` 顶层使用 `ShortcutListSection`。
-- **翻译服务页留白**：`ServiceTab` 外层采用 `.padding(.leading, 20)`，右侧由分组表单提供边距，左侧栏 `.padding(.vertical, 20)` 以对齐右侧详情 `Form`。所有翻译入口共用同一份服务列表，服务页不显示窗口选择器。
+- **翻译服务页**：`ServiceTab` 使用 `HSplitView` 分隔可排序的 `List` 和分组 `Form`，由系统管理分隔线、选中效果、行距和内容边距。增删服务放在原生工具栏，添加面板按凭据要求分组。所有翻译入口共用同一份服务列表，服务页不显示窗口选择器。
 - **收藏与历史记录显隐**：由 `enableQueryRecords` 显式控制；关闭时隐藏侧栏中的收藏和历史入口以及查词窗口标题栏的「添加到收藏」，并停止新增历史及异步译文回填（见 `Easydict/View/SettingView/Tabs/TabView/GeneralTab.swift`）。
 
 ## 跨界面工程护栏与验收
